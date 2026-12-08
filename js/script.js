@@ -206,7 +206,7 @@
   /* ---------- IntersectionObserver: trigger letter/line/word staggers + image fades ---------- */
   const triggerEls = Array.from(document.querySelectorAll(
     ".reveal, .split-chars, .split-words.trigger-blur, .line-mask, .fade-img, [data-line-stack]"
-  )).filter((el) => !el.closest(".sec-hero")); // hero is kicked manually after preloader
+  )).filter((el) => !el.closest(".hero-text")); // hero text is kicked manually after preloader
 
   // Index reveals inside each grid for stagger
   document.querySelectorAll(".work-grid").forEach((grid) => {
@@ -292,7 +292,7 @@
 
   /* ---------- On-load hero kick: trigger split-chars/words inside hero ---------- */
   function kickHero() {
-    document.querySelectorAll(".sec-hero .split-chars, .sec-hero .split-words.trigger-blur, .sec-hero .reveal, .sec-hero .line-mask, .sec-hero .fade-img")
+    document.querySelectorAll(".hero-text .split-chars, .hero-text .split-words.trigger-blur, .hero-text .reveal, .hero-text .line-mask, .hero-text .fade-img")
       .forEach((el) => el.classList.add("is-in"));
   }
 
@@ -448,7 +448,8 @@
    - Builds a Vimeo frame inside each .work-reel from its data-vimeo id
    - Centre reel plays, side reels pause (Vimeo player API)
    - Auto-slides every 10 s while on screen, paused while the mouse
-     is over the centre reel
+     is over a reel
+   - Hovering a side reel lifts it and plays a preview
    - Click a side reel, swipe / drag, trackpad sideways scroll, and
      the left / right arrow keys
    ============================================================ */
@@ -461,12 +462,21 @@
   if (!stage || !n) return;
 
   // [x offset in reel widths, scale, opacity, z-index, cream veil]
-  const LAYOUT = [
+  // Wide screens: fanned out across the width with taller side reels.
+  // Tablets / phones: the tighter stack.
+  const LAYOUT_WIDE = [
+    [0,    1,    1, 10, 0],
+    [0.91, 0.88, 1,  9, 0.2],
+    [1.70, 0.76, 1,  8, 0.34],
+    [2.37, 0.64, 1,  7, 0.48],
+  ];
+  const LAYOUT_NARROW = [
     [0,    1,    1, 10, 0],
     [0.62, 0.84, 1,  9, 0.28],
     [1.12, 0.7,  1,  8, 0.48],
     [1.52, 0.58, 1,  7, 0.64],
   ];
+  const wideMq = window.matchMedia("(min-width: 1025px)");
   const HIDDEN = [0, 0.5, 0, 0, 1];   // anything further back waits behind the centre reel
   let active = 0;
   const players = [];
@@ -485,8 +495,10 @@
     const id = card.dataset.vimeo;
     if (!id || card.querySelector("iframe")) return;
     const f = document.createElement("iframe");
-    f.src = "https://player.vimeo.com/video/" + id + "?autoplay=1&loop=1&muted=1&background=1&dnt=1";
-    f.title = "Featured reel " + (i + 1);
+    const hash = card.dataset.hash ? "h=" + card.dataset.hash + "&" : "";   // private-link videos
+    f.src = "https://player.vimeo.com/video/" + id + "?" + hash + "autoplay=1&loop=1&muted=1&background=1&dnt=1";
+    const t = card.querySelector(".work-reel__title");
+    f.title = t ? t.textContent.trim() : "Featured reel " + (i + 1);
     f.allow = "autoplay; fullscreen; picture-in-picture";
     f.setAttribute("frameborder", "0");
     card.appendChild(f);
@@ -500,11 +512,19 @@
   };
 
   function render() {
+    const LAYOUT = wideMq.matches ? LAYOUT_WIDE : LAYOUT_NARROW;
+    // On wide screens, pull the fan in if the outermost reels wouldn't fit the slider's width
+    let spread = 1;
+    if (wideMq.matches && cards[0].offsetWidth) {
+      const last = LAYOUT[LAYOUT.length - 1], w = cards[0].offsetWidth;
+      const room = stage.clientWidth / 2 - 12 - (last[1] / 2) * w;   // space left for the outermost reel's offset
+      spread = Math.max(0.6, Math.min(1, room / (last[0] * w)));
+    }
     cards.forEach((card, i) => {
       const o = offsetOf(i);
       const L = LAYOUT[Math.abs(o)] || HIDDEN;
       const side = o < 0 ? -1 : 1;
-      card.style.setProperty("--x", side * L[0]);
+      card.style.setProperty("--x", side * L[0] * spread);
       card.style.setProperty("--s", L[1]);
       card.style.setProperty("--op", L[2]);
       card.style.setProperty("--z", L[3]);
@@ -514,7 +534,7 @@
       if (Math.abs(o) <= LOAD_RANGE) ensureFrame(card, i);
     });
     players.forEach((p, i) => {
-      if (p) (i === active ? p.play() : p.pause()).catch(() => {});
+      if (p) (i === active || i === hovered ? p.play() : p.pause()).catch(() => {});
     });
   }
   // Auto-slide every 10 seconds while the slider is on screen; any move
@@ -525,19 +545,28 @@
     clearTimeout(timer);
     if (!onScreen) return;
     timer = setTimeout(() => {
-      if (hovered === active) return;   // mouse is on the centre reel: wait until it leaves
+      if (hovered !== -1) return;   // mouse is on a reel: wait until it leaves
       go(1);
     }, AUTO_MS);
   }
   const go = (d) => { active = (((active + d) % n) + n) % n; render(); schedule(); };
 
-  // Pause while the mouse is over the centre reel
+  // Hover: pauses the auto-slide; a hovered side reel plays a preview
   cards.forEach((card, i) => {
-    card.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hovered = i; });
+    card.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "mouse") return;
+      hovered = i;
+      if (i !== active && players[i]) players[i].play().catch(() => {});
+    });
     card.addEventListener("pointerleave", (e) => {
-      if (e.pointerType === "mouse" && hovered === i) { hovered = -1; schedule(); }
+      if (e.pointerType !== "mouse") return;
+      if (i !== active && players[i]) players[i].pause().catch(() => {});
+      if (hovered === i) { hovered = -1; schedule(); }
     });
   });
+  // Re-fit the fan when the window size changes
+  let resizeT = null;
+  window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(render, 120); });
   new IntersectionObserver((entries) => {
     onScreen = entries[0].isIntersecting;
     if (onScreen) schedule(); else clearTimeout(timer);

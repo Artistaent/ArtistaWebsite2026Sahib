@@ -60,37 +60,9 @@
   <!-- ============== CINEMATIC STACKED SECTIONS ============== -->
   <main class="scroll-host">
 
-    <!-- ===== SECTION 1 — HERO ===== -->
-    <section class="cinema-section sec-hero" data-section="1" data-theme="light">
-      <div class="cinema-section__inner">
-        <div class="hero-grid">
-          <div class="hero-text">
-            <h1 class="brand-mega">
-              <span class="line"><span class="split-chars" data-split-chars>ARTISTA</span></span>
-              <span class="line"><span class="split-chars" data-split-chars style="--stagger-base: 0.45s;">ENT.</span></span>
-            </h1>
-            <p class="brand-tagline"><span class="split-chars" data-split-chars style="--stagger-base: 0.85s;">THINK. CREATE. IMPRESS.</span></p>
-            <span class="hero-location reveal" style="transition-delay: 1.4s;">SAN DIEGO, CA</span>
-          </div>
-          <div class="hero-visual" data-parallax="0.06">
-            <div class="visual-frame visual-frame--hero fade-img">
-              <div class="fade-img__inner" style="position:absolute;inset:0;">
-                <video class="visual-frame__media"
-                       src="videos/v3.mp4"
-                       autoplay
-                       loop
-                       muted
-                       playsinline
-                       preload="auto"
-                       aria-hidden="true"></video>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== SECTION 2 — FULL-BLEED VIDEO ===== -->
+    <!-- ===== SECTION 1 — FULL-BLEED VIDEO + HERO TEXT =====
+         The hero text sits on the video and fades away as you scroll,
+         before the next section's text comes in (see .sec-video .hero-text in styles.css). -->
     <section class="cinema-section sec-video" data-section="video" data-theme="dark">
       <video class="sec-video__media"
              src="videos/v2.mp4"
@@ -100,6 +72,14 @@
              playsinline
              preload="auto"
              aria-hidden="true"></video>
+      <div class="cinema-section__inner">
+        <div class="hero-text">
+          <h1 class="brand-mega">
+            <span class="line"><span class="split-chars" data-split-chars>ARTISTA</span></span>
+            <span class="line"><span class="split-chars" data-split-chars style="--stagger-base: 0.45s;">ENT.</span></span>
+          </h1>
+        </div>
+      </div>
     </section>
 
     <!-- ===== SECTION 3 — ABOUT / INTRO ===== -->
@@ -144,18 +124,53 @@
       <div class="cinema-section__inner">
         <div class="work-wrap work-wrap--reels">
 
-          <!-- ===== FEATURED REELS — 9:16 slider: centre reel enlarged, the rest stacked left/right =====
-               Placeholder Vimeo IDs: swap each data-vimeo for the real reels (first one starts in the centre). -->
+          <!-- ===== FEATURED REELS — 9:16 slider: centre reel enlarged, the rest fanned out left/right =====
+               Each reel: data-vimeo = Vimeo id (data-hash = the private-link code, if the video has one),
+               plus a Netflix-style title and small line of text shown on the reel. The first one starts in the centre. -->
           <div class="work-reels reveal" aria-roledescription="carousel" aria-label="Featured work">
             <div class="work-reels__stage" tabindex="0" aria-label="Featured reels. Use the left and right arrow keys to browse.">
-              <div class="work-reel" data-vimeo="1160273113"></div>
-              <div class="work-reel" data-vimeo="1188273137"></div>
-              <div class="work-reel" data-vimeo="1189513043"></div>
-              <div class="work-reel" data-vimeo="701383950"></div>
-              <div class="work-reel" data-vimeo="1064538726"></div>
-              <div class="work-reel" data-vimeo="1064474316"></div>
-              <div class="work-reel" data-vimeo="1152070028"></div>
-              <div class="work-reel" data-vimeo="1096411297"></div>
+              <div class="work-reel" data-vimeo="1187148842">
+                <div class="work-reel__info">
+                  <h3 class="work-reel__title">Walgreens DryWater Tennis</h3>
+                  <p class="work-reel__tags">Campaign Development End to End</p>
+                </div>
+              </div>
+              <div class="work-reel" data-vimeo="1249430661">
+                <div class="work-reel__info">
+                  <h3 class="work-reel__title">Sarelly Trailer Target</h3>
+                  <p class="work-reel__tags">Production Company Target Scenes</p>
+                </div>
+              </div>
+              <div class="work-reel" data-vimeo="1229274427" data-hash="55378d79bd">
+                <div class="work-reel__info">
+                  <h3 class="work-reel__title">VORA Nutritionist</h3>
+                  <p class="work-reel__tags">End to End production, Educational Content</p>
+                </div>
+              </div>
+              <div class="work-reel" data-vimeo="1253739948">
+                <div class="work-reel__info">
+                  <h3 class="work-reel__title">Protein Pops &amp; Pints</h3>
+                  <p class="work-reel__tags">Product Launch Campaigns</p>
+                </div>
+              </div>
+              <div class="work-reel" data-vimeo="1189537340">
+                <div class="work-reel__info">
+                  <h3 class="work-reel__title">DryWater Mom Ad</h3>
+                  <p class="work-reel__tags">High End UGC Content Package</p>
+                </div>
+              </div>
+              <div class="work-reel" data-vimeo="1188273140">
+                <div class="work-reel__info">
+                  <h3 class="work-reel__title">Protein Pints Gym</h3>
+                  <p class="work-reel__tags">Product Launch Content</p>
+                </div>
+              </div>
+              <div class="work-reel" data-vimeo="1152456661">
+                <div class="work-reel__info">
+                  <h3 class="work-reel__title">DryWater Tennis</h3>
+                  <p class="work-reel__tags">Lifestyle Sports Social Ads</p>
+                </div>
+              </div>
             </div>
           </div>
 

@@ -46,10 +46,16 @@
     /* Cal.com booking calendar (same as the Monthly Content Engine page):
        a compact card in the right column on wide screens, below the contact info on smaller ones */
     .contact-standalone .contact-grid { grid-template-columns: minmax(0, 1fr) auto; }
-    .contact-cal { width: 440px; max-width: 100%; justify-self: end; }
+    .contact-cal { width: clamp(480px, calc(100vw - 720px), 560px); max-width: 100%; justify-self: end; }
+    /* Wide screens: Cal.com's date boxes are squares, so a wider calendar alone also gets taller.
+       The calendar is laid out wider and shown at 84%, so the card can be wide without getting as tall. */
+    @media (min-width: 1200px) {
+      .contact-cal { --cal-scale: 0.84; overflow: hidden; }
+      .contact-cal__scale { width: calc(100% / var(--cal-scale)); transform: scale(var(--cal-scale)); transform-origin: 0 0; }
+    }
     @media (max-width: 1199px) {
       .contact-standalone .contact-grid { grid-template-columns: minmax(0, 1fr); }
-      .contact-cal { justify-self: start; margin: 12px 0 40px; }   /* clears the footer below */
+      .contact-cal { width: 440px; justify-self: start; margin: 12px 0 40px; }   /* clears the footer below */
     }
   </style>
   <script id="mcjs">!function(c,h,i,m,p){m=c.createElement(h),p=c.getElementsByTagName(h)[0],m.async=1,m.src=i,p.parentNode.insertBefore(m,p)}(document,"script","https://chimpstatic.com/mcjs-connected/js/users/284fb066e88b26eb558f93758/594d5cdff1a73d94516013aa7.js");</script>
@@ -106,6 +112,7 @@
       </div>
       <!-- Cal.com booking calendar — same calendar as the Monthly Content Engine page -->
       <div class="contact-cal reveal">
+        <div class="contact-cal__scale">
         <!-- Cal inline embed code begins — cal.com/artistaent/20min -->
         <div style="width:100%;height:100%;overflow:auto" id="my-cal-inline-20min"></div>
         <script type="text/javascript">
@@ -139,7 +146,21 @@
           })();
         </script>
         <!-- Cal inline embed code ends -->
+        </div>
       </div>
+      <script>
+        // Wide screens show the calendar at 84% (see .contact-cal__scale): keep the card exactly as tall as what's shown.
+        (function () {
+          var card = document.querySelector(".contact-cal"), inner = card && card.querySelector(".contact-cal__scale");
+          if (!inner || !("ResizeObserver" in window)) return;
+          function fit() {
+            var t = getComputedStyle(inner).transform, k = t && t !== "none" ? parseFloat(t.slice(t.indexOf("(") + 1)) : 1;
+            card.style.height = k < 1 ? Math.ceil(inner.offsetHeight * k) + "px" : "";
+          }
+          new ResizeObserver(fit).observe(inner);
+          window.addEventListener("resize", fit);
+        })();
+      </script>
     </div>
     <footer class="site-footer site-footer--home">
       <span>COPYRIGHT ©2022 ARTISTA ENT.</span>

@@ -231,6 +231,21 @@
     }
 
     /* ============================================================
+       CLIENT LOGO STRIP — the home page's logo marquee as a single row,
+       recolored for this page: deep navy logos over the blue gradient
+       (no cream band). Colors come from the SVG filters in the markup.
+       ============================================================ */
+    .logo-marquee.logo-marquee--mce {
+      background: transparent;
+      border: 0;
+      padding: 0 0 clamp(10px, 1.6vw, 28px);
+    }
+    .logo-marquee.logo-marquee--mce .marquee-row { margin: 0; }
+    .logo-marquee.logo-marquee--mce .marquee-logo { filter: url(#mceLogoInk); opacity: 0.85; }
+    .logo-marquee.logo-marquee--mce .marquee-logo[src*="protein-pints"] { filter: url(#mceLogoDuo); opacity: 1; }
+    .logo-marquee.logo-marquee--mce .marquee-logo:hover { opacity: 1; }
+
+    /* ============================================================
        THE REAL PITCH — PAS framework, bigger copy block
        ============================================================ */
     .mce-pas {
@@ -757,6 +772,46 @@
       <p class="mce-cred__text">
         Trusted by brands scaling across <em>Meta, TikTok, YouTube, Amazon &amp; CTV</em> — and launching into retailers like <em>Walmart</em> and <em>Walgreens</em>. Built by a team with a filmmaker's eye and a marketer's instinct.
       </p>
+    </div>
+  </section>
+
+  <!-- ============== CLIENT LOGOS — the home page's logo strip as one row ============== -->
+  <!-- Logo colors: deep navy silhouettes (#mceLogoInk); Protein Pints keeps its two tones as navy + Artista blue (#mceLogoDuo) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <filter id="mceLogoInk" color-interpolation-filters="sRGB">
+      <feFlood flood-color="#16265c" result="ink"/>
+      <feComposite in="ink" in2="SourceAlpha" operator="in"/>
+    </filter>
+    <filter id="mceLogoDuo" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"/>
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.086 0.264"/>
+        <feFuncG type="table" tableValues="0.149 0.640"/>
+        <feFuncB type="table" tableValues="0.361 1.520"/>
+      </feComponentTransfer>
+    </filter>
+  </svg>
+  <section class="logo-marquee logo-marquee--mce" aria-hidden="true">
+    <div class="marquee-row marquee-row--ltr">
+      <div class="marquee-track">
+        <img class="marquee-logo lm-md" src="logos/Mitchell-Firm-logo_white.webp" alt="">
+        <img class="marquee-logo lm-md" src="logos/Cellev8-red-correct.png" alt="">
+        <img class="marquee-logo lm-lg" src="logos/DryWater_1200w_White_Logotype.png" alt="">
+        <img class="marquee-logo lm-md" src="logos/cosd-logo-primary-blue-transparent.png" alt="">
+        <img class="marquee-logo lm-sm" src="logos/wave-logo-transparent.png" alt="">
+        <img class="marquee-logo lm-md" src="logos/protein-pints-logo-transparent.png" alt="">
+        <img class="marquee-logo lm-md" src="logos/epic-wings-logo-transparent.png" alt="">
+        <img class="marquee-logo lm-md" src="logos/exclaim-logo-transparent.png" alt="">
+        <!-- duplicate for seamless loop -->
+        <img class="marquee-logo lm-md" src="logos/Mitchell-Firm-logo_white.webp" alt="">
+        <img class="marquee-logo lm-md" src="logos/Cellev8-red-correct.png" alt="">
+        <img class="marquee-logo lm-lg" src="logos/DryWater_1200w_White_Logotype.png" alt="">
+        <img class="marquee-logo lm-md" src="logos/cosd-logo-primary-blue-transparent.png" alt="">
+        <img class="marquee-logo lm-sm" src="logos/wave-logo-transparent.png" alt="">
+        <img class="marquee-logo lm-md" src="logos/protein-pints-logo-transparent.png" alt="">
+        <img class="marquee-logo lm-md" src="logos/epic-wings-logo-transparent.png" alt="">
+        <img class="marquee-logo lm-md" src="logos/exclaim-logo-transparent.png" alt="">
+      </div>
     </div>
   </section>
 
