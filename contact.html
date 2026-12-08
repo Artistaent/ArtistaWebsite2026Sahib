@@ -43,6 +43,14 @@
       background: linear-gradient(90deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.55) 35%, rgba(0,0,0,0.1) 70%, rgba(0,0,0,0.0) 100%);
     }
     .contact-standalone .contact-grid { position: relative; z-index: 2; }
+    /* Cal.com booking calendar (same as the Monthly Content Engine page):
+       a compact card in the right column on wide screens, below the contact info on smaller ones */
+    .contact-standalone .contact-grid { grid-template-columns: minmax(0, 1fr) auto; }
+    .contact-cal { width: 440px; max-width: 100%; justify-self: end; }
+    @media (max-width: 1199px) {
+      .contact-standalone .contact-grid { grid-template-columns: minmax(0, 1fr); }
+      .contact-cal { justify-self: start; margin: 12px 0 40px; }   /* clears the footer below */
+    }
   </style>
   <script id="mcjs">!function(c,h,i,m,p){m=c.createElement(h),p=c.getElementsByTagName(h)[0],m.async=1,m.src=i,p.parentNode.insertBefore(m,p)}(document,"script","https://chimpstatic.com/mcjs-connected/js/users/284fb066e88b26eb558f93758/594d5cdff1a73d94516013aa7.js");</script>
 </head>
@@ -95,6 +103,42 @@
             </a>
           </li>
         </ul>
+      </div>
+      <!-- Cal.com booking calendar — same calendar as the Monthly Content Engine page -->
+      <div class="contact-cal reveal">
+        <!-- Cal inline embed code begins — cal.com/artistaent/20min -->
+        <div style="width:100%;height:100%;overflow:auto" id="my-cal-inline-20min"></div>
+        <script type="text/javascript">
+          (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if(typeof namespace === "string"){cal.ns[namespace] = cal.ns[namespace] || api;p(cal.ns[namespace], ar);p(cal, ["initNamespace", namespace]);} else p(cal, ar); return;} p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
+          Cal("init", "20min", {origin:"https://app.cal.com"});
+          Cal.config = Cal.config || {};
+          Cal.config.forwardQueryParams = true;
+
+          Cal.ns["20min"]("inline", {
+            elementOrSelector:"#my-cal-inline-20min",
+            config: {"layout":"month_view","useSlotsViewOnSmallScreen":"true"},
+            calLink: "artistaent/20min",
+          });
+
+          Cal.ns["20min"]("ui", {"hideEventTypeDetails":false,"layout":"month_view","theme":"light","cssVarsPerTheme":{"light":{"cal-brand":"#2f6bff"}}});
+
+          // Stops a stray scrollbar from showing beside the calendar on Windows. In this compact card the
+          // day squares shrink when a scrollbar appears and grow back when it goes, so the frame never settles;
+          // a little spare room at the bottom of the frame (invisible) lets it settle without one.
+          (function () {
+            var SPARE = 20, last = 0;
+            Cal.ns["20min"]("on", { action: "__dimensionChanged", callback: function (e) {
+              var h = Math.ceil((e.detail && e.detail.data && e.detail.data.iframeHeight) || 0);
+              if (!h) return;
+              if (!(last && h >= last && h <= last + SPARE)) last = h;   // our own spare room reported back is not new content
+              Promise.resolve().then(function () {                       // runs right after Cal.com sets the frame's height
+                var frame = document.querySelector("#my-cal-inline-20min iframe");
+                if (frame) frame.style.height = (last + SPARE) + "px";
+              });
+            }});
+          })();
+        </script>
+        <!-- Cal inline embed code ends -->
       </div>
     </div>
     <footer class="site-footer site-footer--home">

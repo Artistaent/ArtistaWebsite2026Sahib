@@ -898,6 +898,11 @@
             });
 
             Cal.ns["20min"]("ui", {"hideEventTypeDetails":false,"layout":"month_view","theme":"light","cssVarsPerTheme":{"light":{"cal-brand":"#2f6bff"}}});
+
+            // Meta Pixel: record each booked call as a "Schedule" event
+            Cal.ns["20min"]("on", { action: "bookingSuccessfulV2", callback: function () {
+              if (typeof fbq === "function") fbq("track", "Schedule", { content_name: "20 min meeting" });
+            }});
           </script>
           <!-- Cal inline embed code ends -->
         </div>
@@ -1064,7 +1069,11 @@
       btn.disabled = true;
       sendToMailchimp(email).then(function (res) {
         var msg = String(res.msg || "");
-        if (res.result === "success") showDone(/confirm/i.test(msg));
+        if (res.result === "success") {
+          showDone(/confirm/i.test(msg));
+          // Meta Pixel: record the newsletter signup (new subscribers only)
+          if (typeof fbq === "function") fbq("track", "CompleteRegistration", { content_name: "Newsletter" });
+        }
         else if (/already subscribed/i.test(msg)) showDone(false);
         else if (/^\d+ - /.test(msg)) errorEl.textContent = "Please enter a valid email.";
         else if (/too many/i.test(msg)) errorEl.textContent = "Too many attempts. Please try again in a few minutes.";
