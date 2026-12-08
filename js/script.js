@@ -442,3 +442,156 @@
     });
   }).observe(document.body, { childList: true, subtree: true });
 })();
+
+/* ============================================================
+   FEATURED WORK — 9:16 REELS SLIDER
+   - Builds a Vimeo frame inside each .work-reel from its data-vimeo id
+   - Centre reel plays, side reels pause (Vimeo player API)
+   - Auto-slides every 10 s while on screen, paused while the mouse
+     is over the centre reel
+   - Click a side reel, swipe / drag, trackpad sideways scroll, and
+     the left / right arrow keys
+   ============================================================ */
+(function () {
+  const root = document.querySelector(".work-reels");
+  if (!root) return;
+  const stage = root.querySelector(".work-reels__stage");
+  const cards = Array.from(root.querySelectorAll(".work-reel"));
+  const n = cards.length;
+  if (!stage || !n) return;
+
+  // [x offset in reel widths, scale, opacity, z-index, cream veil]
+  const LAYOUT = [
+    [0,    1,    1, 10, 0],
+    [0.62, 0.84, 1,  9, 0.28],
+    [1.12, 0.7,  1,  8, 0.48],
+    [1.52, 0.58, 1,  7, 0.64],
+  ];
+  const HIDDEN = [0, 0.5, 0, 0, 1];   // anything further back waits behind the centre reel
+  let active = 0;
+  const players = [];
+
+  // Only load the reels near the centre (phones: centre + one each side)
+  const LOAD_RANGE = window.matchMedia("(max-width: 820px)").matches ? 1 : 3;
+  let apiReady = false;
+  function attachPlayer(f, i) {
+    const p = new window.Vimeo.Player(f);
+    p.ready().then(() => {
+      players[i] = p;
+      if (i !== active) p.pause().catch(() => {});
+    }).catch(() => {});
+  }
+  function ensureFrame(card, i) {
+    const id = card.dataset.vimeo;
+    if (!id || card.querySelector("iframe")) return;
+    const f = document.createElement("iframe");
+    f.src = "https://player.vimeo.com/video/" + id + "?autoplay=1&loop=1&muted=1&background=1&dnt=1";
+    f.title = "Featured reel " + (i + 1);
+    f.allow = "autoplay; fullscreen; picture-in-picture";
+    f.setAttribute("frameborder", "0");
+    card.appendChild(f);
+    if (apiReady) attachPlayer(f, i);
+  }
+
+  const offsetOf = (i) => {
+    let o = (((i - active) % n) + n) % n;
+    if (o > n / 2) o -= n;
+    return o;
+  };
+
+  function render() {
+    cards.forEach((card, i) => {
+      const o = offsetOf(i);
+      const L = LAYOUT[Math.abs(o)] || HIDDEN;
+      const side = o < 0 ? -1 : 1;
+      card.style.setProperty("--x", side * L[0]);
+      card.style.setProperty("--s", L[1]);
+      card.style.setProperty("--op", L[2]);
+      card.style.setProperty("--z", L[3]);
+      card.style.setProperty("--veil", L[4]);
+      card.classList.toggle("is-active", o === 0);
+      card.setAttribute("aria-hidden", o === 0 ? "false" : "true");
+      if (Math.abs(o) <= LOAD_RANGE) ensureFrame(card, i);
+    });
+    players.forEach((p, i) => {
+      if (p) (i === active ? p.play() : p.pause()).catch(() => {});
+    });
+  }
+  // Auto-slide every 10 seconds while the slider is on screen; any move
+  // (auto or by hand) restarts the countdown
+  const AUTO_MS = 10000;
+  let timer = null, onScreen = false, hovered = -1;
+  function schedule() {
+    clearTimeout(timer);
+    if (!onScreen) return;
+    timer = setTimeout(() => {
+      if (hovered === active) return;   // mouse is on the centre reel: wait until it leaves
+      go(1);
+    }, AUTO_MS);
+  }
+  const go = (d) => { active = (((active + d) % n) + n) % n; render(); schedule(); };
+
+  // Pause while the mouse is over the centre reel
+  cards.forEach((card, i) => {
+    card.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hovered = i; });
+    card.addEventListener("pointerleave", (e) => {
+      if (e.pointerType === "mouse" && hovered === i) { hovered = -1; schedule(); }
+    });
+  });
+  new IntersectionObserver((entries) => {
+    onScreen = entries[0].isIntersecting;
+    if (onScreen) schedule(); else clearTimeout(timer);
+  }, { threshold: 0.35 }).observe(stage);
+
+  // Click a side reel to bring it to the centre (ignored right after a drag)
+  let lastDrag = 0;
+  cards.forEach((card, i) =>
+    card.addEventListener("click", () => {
+      if (Date.now() - lastDrag < 400) return;
+      const o = offsetOf(i);
+      if (o) go(o);
+    })
+  );
+
+  // Swipe / drag
+  let startX = null;
+  stage.addEventListener("pointerdown", (e) => { startX = e.clientX; });
+  window.addEventListener("pointerup", (e) => {
+    if (startX === null) return;
+    const dx = e.clientX - startX;
+    startX = null;
+    if (Math.abs(dx) > 40) { lastDrag = Date.now(); go(dx < 0 ? 1 : -1); }
+  });
+  window.addEventListener("pointercancel", () => { startX = null; });
+
+  // Trackpad sideways scroll (vertical scrolling still moves the page)
+  let acc = 0, lockUntil = 0;
+  stage.addEventListener("wheel", (e) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (Date.now() < lockUntil) return;
+    acc += e.deltaX;
+    if (Math.abs(acc) > 40) { go(acc > 0 ? 1 : -1); acc = 0; lockUntil = Date.now() + 450; }
+  }, { passive: false });
+
+  stage.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+  });
+
+  render();
+
+  // Vimeo player API: only the centre reel plays
+  const api = document.createElement("script");
+  api.src = "https://player.vimeo.com/api/player.js";
+  api.onload = () => {
+    if (!window.Vimeo || !window.Vimeo.Player) return;
+    apiReady = true;
+    cards.forEach((card, i) => {
+      const f = card.querySelector("iframe");
+      if (f) attachPlayer(f, i);
+    });
+  };
+  document.head.appendChild(api);
+})();

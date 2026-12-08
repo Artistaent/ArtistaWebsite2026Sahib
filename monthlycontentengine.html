@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monthly Content Engine — Artista Ent.</title>
+  <meta name="description" content="Stop stitching together freelancers. Artista's Monthly Content Engine is a done-for-you creative department for brands that compete on content. Book a call." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=Allura&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <style>
+    /* ============================================================
+       MONTHLY CONTENT ENGINE — simple pitch + video + skills + booking
+       ============================================================ */
+    body.page-mce {
+      background: #d3dfff;
+      color: var(--c-ink);
+    }
+    /* Light blue gradient backdrop — stays fixed behind the page while it scrolls */
+    body.page-mce::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 55% at 0% 0%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 70%),
+        radial-gradient(ellipse 70% 80% at 100% 70%, rgba(47,107,255,0.28) 0%, rgba(47,107,255,0) 70%),
+        linear-gradient(135deg, #e8efff 0%, #cbdaff 55%, #b2c8ff 100%);
+    }
+    /* White page: show the logo as-is (the site-wide screen blend washes it out on white) */
+    body.page-mce .nav-logo__img { mix-blend-mode: normal; }
+
+    /* ----- HERO ----- */
+    .mce-hero {
+      position: relative;
+      padding: calc(var(--nav-h) + 50px) var(--pad-x) clamp(16px, 2.6vw, 50px);
+    }
+    .mce-hero__inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+    .mce-hero__eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--f-display);
+      font-size: 12px;
+      letter-spacing: 0.3em;
+      color: var(--c-accent);
+      text-transform: uppercase;
+      padding: 10px 20px;
+      border: 1px solid rgba(47,107,255,0.35);
+      border-radius: 999px;
+      margin-bottom: 36px;
+    }
+    .mce-hero__eyebrow::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--c-accent);
+      box-shadow: 0 0 12px var(--c-accent);
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+    .mce-hero h1 {
+      font-family: var(--f-display);
+      font-weight: 900;
+      text-transform: uppercase;
+      font-size: clamp(32px, calc(7vw - 20px), 100px);
+      line-height: 0.88;
+      letter-spacing: -0.01em;
+      max-width: 16ch;
+      margin: 0 auto;
+    }
+    .mce-hero h1 .accent { color: var(--c-accent); }
+    .mce-hero h1 .outline {
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(10,10,10,0.6);
+    }
+
+    .mce-hero__pitch {
+      font-family: var(--f-body);
+      font-size: clamp(17px, 1.25vw, 21px);
+      line-height: 1.6;
+      max-width: 60ch;
+      margin: 36px auto 0;
+      color: rgba(10,10,10,0.8);
+    }
+    .mce-hero__pitch strong {
+      color: var(--c-ink);
+      font-weight: 500;
+    }
+    .mce-hero__pitch em {
+      color: var(--c-accent);
+      font-style: normal;
+      font-weight: 500;
+    }
+
+    /* ----- Hero video box ----- */
+    .mce-hero__video {
+      position: relative;
+      max-width: 1100px;
+      margin: clamp(32px, 3vw, 56px) auto 0;
+      aspect-ratio: 16 / 9;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #000;
+      box-shadow:
+        0 60px 120px -30px rgba(0,0,0,0.2),
+        0 0 0 1px rgba(10,10,10,0.08),
+        0 0 80px -10px rgba(47,107,255,0.3);
+    }
+    .mce-hero__video iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* ----- CTA button ----- */
+    .mce-hero__cta-wrap {
+      margin-top: clamp(32px, 3vw, 56px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      padding: 22px 36px;
+      font-family: var(--f-display);
+      font-size: 14px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 400ms var(--ease-expo), background 320ms var(--ease), color 320ms var(--ease), border-color 320ms var(--ease), box-shadow 320ms var(--ease);
+      border: 1px solid transparent;
+      text-decoration: none;
+      line-height: 1;
+    }
+    .btn svg { width: 40px; height: 12px; transition: transform 360ms var(--ease); }
+    .btn:hover svg { transform: translateX(10px); }
+    .btn--primary {
+      background: var(--c-accent);
+      color: #fff;
+      box-shadow: 0 20px 50px -15px rgba(47,107,255,0.6);
+    }
+    .btn--primary:hover {
+      background: #4780ff;
+      transform: translateY(-3px);
+      box-shadow: 0 30px 60px -15px rgba(47,107,255,0.8);
+    }
+    .btn--ghost {
+      background: transparent;
+      color: var(--c-ink);
+      border-color: rgba(10,10,10,0.3);
+    }
+    .btn--ghost:hover { background: rgba(10,10,10,0.08); border-color: var(--c-ink); }
+    .btn--lg { padding: 26px 44px; font-size: 15px; }
+
+    .mce-hero__cta-sub {
+      font-family: var(--f-display);
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      color: rgba(10,10,10,0.5);
+      text-transform: uppercase;
+    }
+    .mce-hero__cta-sub::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #3ddc84;
+      margin-right: 10px;
+      box-shadow: 0 0 8px #3ddc84;
+      vertical-align: middle;
+    }
+
+    /* ============================================================
+       CREDENTIAL STRIP — small quiet proof under the hero
+       ============================================================ */
+    .mce-cred {
+      padding: 50px var(--pad-x);
+      border-top: 1px solid rgba(10,10,10,0.06);
+      border-bottom: 1px solid rgba(10,10,10,0.06);
+    }
+    .mce-cred__inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .mce-cred__label {
+      font-family: var(--f-display);
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      color: rgba(10,10,10,0.45);
+      text-transform: uppercase;
+      white-space: nowrap;
+      padding-right: 32px;
+      border-right: 1px solid rgba(10,10,10,0.1);
+    }
+    .mce-cred__text {
+      font-family: var(--f-display);
+      font-size: clamp(14px, 1.05vw, 18px);
+      line-height: 1.4;
+      color: rgba(10,10,10,0.75);
+      letter-spacing: 0.02em;
+    }
+    .mce-cred__text em {
+      color: var(--c-accent);
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    /* ============================================================
+       THE REAL PITCH — PAS framework, bigger copy block
+       ============================================================ */
+    .mce-pas {
+      padding: clamp(16px, 2vw, 36px) var(--pad-x) clamp(24px, 3.4vw, 64px);
+      position: relative;
+      overflow: hidden;
+    }
+    .mce-pas__inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+    .mce-pas__eyebrow {
+      font-family: var(--f-display);
+      font-size: 12px;
+      letter-spacing: 0.3em;
+      color: var(--c-accent);
+      text-transform: uppercase;
+      margin-bottom: 32px;
+      display: block;
+    }
+    .mce-pas h2 {
+      font-family: var(--f-display);
+      font-weight: 900;
+      font-size: clamp(32px, 4.4vw, 68px);
+      line-height: 1.02;
+      text-transform: uppercase;
+      letter-spacing: -0.005em;
+      max-width: 22ch;
+      margin-bottom: 44px;
+    }
+    .mce-pas h2 .accent { color: var(--c-accent); }
+    .mce-pas h2 .strike {
+      position: relative;
+      color: rgba(10,10,10,0.5);
+    }
+    .mce-pas h2 .strike::after {
+      content: "";
+      position: absolute;
+      left: -4%;
+      top: 55%;
+      width: 108%;
+      height: 3px;
+      background: var(--c-accent);
+      transform: translateY(-50%) rotate(-2deg);
+    }
+    .mce-pas p {
+      font-size: clamp(16px, 1.2vw, 20px);
+      line-height: 1.65;
+      color: rgba(10,10,10,0.78);
+      max-width: 62ch;
+      margin-bottom: 24px;
+    }
+    .mce-pas p strong { color: var(--c-ink); font-weight: 500; }
+    .mce-pas p em {
+      color: var(--c-accent);
+      font-style: normal;
+      font-weight: 500;
+    }
+    .mce-pas__kicker {
+      margin-top: 50px;
+      font-family: var(--f-display);
+      font-weight: 900;
+      font-size: clamp(22px, 2.4vw, 36px);
+      line-height: 1.15;
+      text-transform: uppercase;
+      letter-spacing: 0.005em;
+      color: var(--c-ink);
+      max-width: 24ch;
+    }
+    .mce-pas__kicker .accent { color: var(--c-accent); }
+
+    /* ============================================================
+       SKILLS — numbered capabilities menu with real deliverables
+       ============================================================ */
+    .mce-skills {
+      padding: clamp(16px, 2.6vw, 50px) var(--pad-x) clamp(8px, 1.5vw, 28px);
+    }
+    .mce-skills__inner {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .mce-skills__head {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: end;
+      margin-bottom: clamp(32px, 3vw, 56px);
+    }
+    .mce-skills__eyebrow {
+      font-family: var(--f-display);
+      font-size: 12px;
+      letter-spacing: 0.3em;
+      color: var(--c-accent);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 24px;
+    }
+    .mce-skills h2 {
+      font-family: var(--f-display);
+      font-weight: 900;
+      font-size: clamp(32px, 4.4vw, 68px);
+      line-height: 0.92;
+      text-transform: uppercase;
+      letter-spacing: -0.005em;
+    }
+    .mce-skills h2 .accent { color: var(--c-accent); }
+    .mce-skills__intro {
+      font-size: clamp(15px, 1.1vw, 18px);
+      line-height: 1.65;
+      color: rgba(10,10,10,0.72);
+      max-width: 50ch;
+    }
+
+    .mce-caps {
+      border-top: 1px solid rgba(10,10,10,0.1);
+    }
+    .mce-cap {
+      display: grid;
+      grid-template-columns: 90px 1.1fr 1.9fr;
+      gap: 40px;
+      padding: 44px 0;
+      border-bottom: 1px solid rgba(10,10,10,0.1);
+      align-items: start;
+      position: relative;
+      transition: background 400ms var(--ease);
+    }
+    .mce-cap:last-child { border-bottom: 0; }
+    .mce-cap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(47,107,255,0) 0%, rgba(47,107,255,0.04) 50%, rgba(47,107,255,0) 100%);
+      opacity: 0;
+      transition: opacity 400ms var(--ease);
+      pointer-events: none;
+    }
+    .mce-cap:hover::before { opacity: 1; }
+    .mce-cap:hover .mce-cap__num { color: var(--c-accent); }
+    .mce-cap:hover .mce-cap__title { transform: translateX(6px); }
+
+    .mce-cap__num {
+      font-family: var(--f-display);
+      font-weight: 900;
+      font-size: 22px;
+      color: rgba(10,10,10,0.3);
+      letter-spacing: 0.1em;
+      transition: color 400ms var(--ease);
+      padding-top: 6px;
+    }
+    .mce-cap__title {
+      font-family: var(--f-display);
+      font-weight: 900;
+      font-size: clamp(22px, 2.3vw, 36px);
+      line-height: 1.05;
+      text-transform: uppercase;
+      letter-spacing: 0.005em;
+      color: var(--c-ink);
+      transition: transform 500ms var(--ease-expo);
+    }
+    .mce-cap__body {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .mce-cap__desc {
+      font-size: clamp(15px, 1.05vw, 17px);
+      line-height: 1.55;
+      color: rgba(10,10,10,0.75);
+      max-width: 54ch;
+    }
+    .mce-cap__tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .mce-cap__tag {
+      font-family: var(--f-display);
+      font-size: 10.5px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(10,10,10,0.04);
+      border: 1px solid rgba(10,10,10,0.12);
+      color: rgba(10,10,10,0.75);
+    }
+
+    /* ============================================================
+       BOOK A CALL — calendar embed
+       ============================================================ */
+    .mce-book {
+      padding: clamp(8px, 1.5vw, 28px) var(--pad-x) clamp(16px, 2vw, 36px);
+      position: relative;
+      overflow: hidden;
+    }
+    .mce-book__inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+    .mce-book__head {
+      text-align: center;
+      margin-bottom: clamp(32px, 3vw, 56px);
+    }
+    .mce-book__eyebrow {
+      font-family: var(--f-display);
+      font-size: 12px;
+      letter-spacing: 0.3em;
+      color: var(--c-accent);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 22px;
+    }
+    .mce-book__head h2 {
+      font-family: var(--f-display);
+      font-weight: 900;
+      font-size: clamp(32px, 4.4vw, 68px);
+      line-height: 0.92;
+      text-transform: uppercase;
+      max-width: 18ch;
+      margin: 0 auto;
+      letter-spacing: -0.005em;
+    }
+    .mce-book__head h2 .accent { color: var(--c-accent); }
+    .mce-book__sub {
+      font-size: clamp(16px, 1.2vw, 19px);
+      line-height: 1.6;
+      max-width: 58ch;
+      margin: 28px auto 0;
+      color: rgba(10,10,10,0.78);
+    }
+
+    .mce-calendar {
+      position: relative;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .mce-calendar__frame {
+      width: 100%;
+      position: relative;
+    }
+    .mce-calendar__frame iframe {
+      width: 100%;
+      border: 0;
+      display: block;
+      background: transparent;
+    }
+
+    .mce-book__promise {
+      margin-top: 60px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .mce-promise {
+      padding: 26px 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .mce-promise__num {
+      font-family: var(--f-display);
+      font-weight: 900;
+      font-size: 22px;
+      color: var(--c-accent);
+      flex-shrink: 0;
+      line-height: 1;
+      padding-top: 2px;
+    }
+    .mce-promise h4 {
+      font-family: var(--f-display);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--c-ink);
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+    .mce-promise p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: rgba(10,10,10,0.65);
+    }
+
+    /* ----- Footer ----- */
+    .mce-footer {
+      padding: 36px var(--pad-x);
+      border-top: 1px solid rgba(10,10,10,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-family: var(--f-display);
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      color: rgba(10,10,10,0.5);
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       MOBILE
+       ============================================================ */
+    @media (max-width: 960px) {
+      .mce-cred__inner { grid-template-columns: 1fr; gap: 20px; }
+      .mce-cred__label { border-right: 0; padding-right: 0; border-bottom: 1px solid rgba(10,10,10,0.1); padding-bottom: 16px; }
+      .mce-skills__head { grid-template-columns: 1fr; gap: 30px; }
+      .mce-cap { grid-template-columns: 1fr; gap: 16px; }
+      .mce-cap__num { font-size: 14px; padding-top: 0; letter-spacing: 0.2em; }
+      .mce-book__promise { grid-template-columns: 1fr; gap: 10px; }
+    }
+    @media (max-width: 560px) {
+      .mce-footer { justify-content: center; text-align: center; }
+      .mce-hero__eyebrow { padding: 9px 16px; font-size: 10px; }
+      .btn { padding: 20px 28px; font-size: 13px; }
+      .btn--lg { padding: 22px 32px; font-size: 13px; }
+    }
+
+    /* ============================================================
+       NEWSLETTER POPUP — opens a few seconds after landing, once per browser
+       ============================================================ */
+    .nl-popup {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(6, 12, 32, 0.45);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 400ms var(--ease), visibility 0s linear 400ms;
+    }
+    .nl-popup.is-open {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 400ms var(--ease), visibility 0s;
+    }
+    .nl-popup__card {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      padding: 48px 40px 40px;
+      background: #fff;
+      border-radius: 24px;
+      text-align: center;
+      box-shadow:
+        0 40px 100px -30px rgba(0,0,0,0.35),
+        0 0 80px -10px rgba(47,107,255,0.25);
+      transform: translateY(16px) scale(0.98);
+      transition: transform 500ms var(--ease);
+    }
+    .nl-popup.is-open .nl-popup__card { transform: none; }
+    .nl-popup__close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 26px;
+      line-height: 1;
+      color: rgba(10,10,10,0.5);
+      transition: background 200ms var(--ease), color 200ms var(--ease);
+    }
+    .nl-popup__close:hover { background: rgba(10,10,10,0.06); color: var(--c-ink); }
+    .nl-popup__title {
+      font-family: var(--f-display);
+      font-weight: 900;
+      font-size: clamp(24px, 2.2vw, 32px);
+      line-height: 1.05;
+      text-transform: uppercase;
+      color: var(--c-ink);
+      margin: 0 0 12px;
+    }
+    .nl-popup__sub {
+      font-size: 16px;
+      line-height: 1.5;
+      color: rgba(10,10,10,0.68);
+      margin-bottom: 28px;
+      text-wrap: balance;
+    }
+    .nl-popup__form { display: flex; gap: 10px; }
+    .nl-popup__input {
+      flex: 1;
+      min-width: 0;
+      padding: 16px 20px;
+      font: 16px/1.2 var(--f-body);
+      color: var(--c-ink);
+      background: #fff;
+      border: 1px solid rgba(10,10,10,0.15);
+      border-radius: 999px;
+      outline: none;
+      transition: border-color 200ms var(--ease), box-shadow 200ms var(--ease);
+    }
+    .nl-popup__input:focus { border-color: var(--c-accent); box-shadow: 0 0 0 4px rgba(47,107,255,0.15); }
+    .nl-popup__btn {
+      padding: 16px 24px;
+      font-family: var(--f-display);
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #fff;
+      background: var(--c-accent);
+      border-radius: 999px;
+      box-shadow: 0 14px 30px -12px rgba(47,107,255,0.6);
+      transition: background 200ms var(--ease), opacity 200ms var(--ease);
+    }
+    .nl-popup__btn:hover { background: #4780ff; }
+    .nl-popup__btn[disabled] { opacity: 0.6; cursor: default; }
+    .nl-popup__error { margin-top: 12px; font-size: 14px; color: #d93a3a; }
+    .nl-popup__error:empty { display: none; }
+    .nl-popup__done {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 8px 0;
+      font-family: var(--f-display);
+      font-weight: 900;
+      font-size: 28px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: #7fd1ae; /* pale jade green */
+    }
+    .nl-popup__done svg { width: 30px; height: 30px; flex-shrink: 0; }
+    .nl-popup__note { display: none; margin-top: 8px; font-size: 14px; color: rgba(10,10,10,0.6); }
+    .nl-popup.is-done .nl-popup__form,
+    .nl-popup.is-done .nl-popup__error { display: none; }
+    .nl-popup.is-done .nl-popup__done { display: flex; }
+    .nl-popup.is-confirm .nl-popup__note { display: block; }
+    body.nl-open #cursor-blob { opacity: 0 !important; }
+    @media (max-width: 560px) {
+      .nl-popup__card { padding: 44px 22px 28px; }
+      .nl-popup__form { flex-direction: column; }
+    }
+  </style>
+  <script id="mcjs">!function(c,h,i,m,p){m=c.createElement(h),p=c.getElementsByTagName(h)[0],m.async=1,m.src=i,p.parentNode.insertBefore(m,p)}(document,"script","https://chimpstatic.com/mcjs-connected/js/users/284fb066e88b26eb558f93758/594d5cdff1a73d94516013aa7.js");</script>
+  <!-- Meta Pixel Code -->
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '27953864114240065');
+  fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none"
+  src="https://www.facebook.com/tr?id=27953864114240065&ev=PageView&noscript=1"
+  /></noscript>
+  <!-- End Meta Pixel Code -->
+</head>
+<body class="page-mce">
+
+  <!-- ============== PERSISTENT NAVIGATION ============== -->
+  <a href="index.html" class="nav-logo" aria-label="Artista Ent. — Home">
+    <img src="images/artista-1.png" alt="Artista Ent." class="nav-logo__img">
+  </a>
+  <header class="site-nav site-nav--light" id="siteNav">
+    <nav class="nav-center" aria-label="Primary">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="contact.html">Contact Us</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ============== HERO ============== -->
+  <section class="mce-hero">
+    <div class="mce-hero__inner">
+      <h1>
+        <span class="split-chars" data-split-chars>CONTENT THAT</span><br/>
+        <span class="split-chars" data-split-chars style="--stagger-base: 0.35s;"><span class="accent">OUTPERFORMS</span></span>
+        <span class="split-chars" data-split-chars style="--stagger-base: 0.6s;"><span class="outline">YOUR AD BUDGET.</span></span>
+      </h1>
+
+      <p class="mce-hero__pitch reveal" style="transition-delay: 1s;">
+        Great brands aren't built on better algorithms — they're built on <strong>consistent, premium creative</strong> that keeps showing up. One monthly partnership that handles <em>strategy, production, editing, UGC, and delivery</em> — so your brand never goes dark, and every asset earns its spot in the feed.
+      </p>
+
+      <!-- Primary CTA -->
+      <div class="mce-hero__cta-wrap reveal" style="transition-delay: 1.4s;">
+        <a href="#book" class="btn btn--primary btn--lg">
+          <span>Book a Strategy Call</span>
+          <svg viewBox="0 0 40 12" aria-hidden="true"><path d="M0 6h36M30 1l5 5-5 5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+        </a>
+        <span class="mce-hero__cta-sub">20 min · Free · Zero pressure</span>
+      </div>
+
+      <!-- Video box -->
+      <div class="mce-hero__video reveal" style="transition-delay: 1.6s;">
+        <iframe
+          src="https://player.vimeo.com/video/1189513043?autoplay=1&loop=1&muted=1&background=1&dnt=1"
+          title="Monthly Content Engine — a look at the work"
+          frameborder="0"
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowfullscreen
+          loading="lazy"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== CREDENTIAL STRIP ============== -->
+  <section class="mce-cred">
+    <div class="mce-cred__inner">
+      <span class="mce-cred__label">THE WORK SPEAKS</span>
+      <p class="mce-cred__text">
+        Trusted by brands scaling across <em>Meta, TikTok, YouTube, Amazon &amp; CTV</em> — and launching into retailers like <em>Walmart</em> and <em>Walgreens</em>. Built by a team with a filmmaker's eye and a marketer's instinct.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============== SKILLS — numbered capabilities ============== -->
+  <section class="mce-skills">
+    <div class="mce-skills__inner">
+      <div class="mce-skills__head">
+        <div>
+          <span class="mce-skills__eyebrow reveal">What we actually do</span>
+          <h2>
+            <span class="split-chars" data-split-chars>Six disciplines.</span><br/>
+            <span class="split-chars" data-split-chars style="--stagger-base: 0.35s;">One <span class="accent">team</span>.</span>
+          </h2>
+        </div>
+        <p class="mce-skills__intro reveal">
+          You don't need a videographer, a strategist, a UGC manager, a retoucher, and a motion designer — all on different Slack threads. You need one operation that does all of it under a single creative standard. That's us.
+        </p>
+      </div>
+
+      <div class="mce-caps">
+
+        <article class="mce-cap reveal">
+          <span class="mce-cap__num">01</span>
+          <h3 class="mce-cap__title">Creative Strategy</h3>
+          <div class="mce-cap__body">
+            <p class="mce-cap__desc">We open every month with a strategy session mapping offers, hooks, platforms, and campaign angles — so nothing gets shot without a reason behind it, and every asset has a job to do.</p>
+            <div class="mce-cap__tags">
+              <span class="mce-cap__tag">Hook Development</span>
+              <span class="mce-cap__tag">Campaign Planning</span>
+              <span class="mce-cap__tag">Creative Direction</span>
+              <span class="mce-cap__tag">Brand Voice</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="mce-cap reveal">
+          <span class="mce-cap__num">02</span>
+          <h3 class="mce-cap__title">Cinematic Production</h3>
+          <div class="mce-cap__body">
+            <p class="mce-cap__desc">Full crew shoot days — camera, lighting, sound, direction, art direction — captured with the finish that makes a growing brand look like an established one. We own every frame from storyboard to final color.</p>
+            <div class="mce-cap__tags">
+              <span class="mce-cap__tag">Commercial Films</span>
+              <span class="mce-cap__tag">Brand Anthems</span>
+              <span class="mce-cap__tag">Launch Spots</span>
+              <span class="mce-cap__tag">Founder Content</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="mce-cap reveal">
+          <span class="mce-cap__num">03</span>
+          <h3 class="mce-cap__title">Short-Form &amp; Paid Social</h3>
+          <div class="mce-cap__body">
+            <p class="mce-cap__desc">Hook-first Reels, TikToks, and Shorts built for the algorithms that matter — and the attention spans that don't give second chances. Edited, captioned, and sliced into the aspect-ratio variants your media buyer wants on day one.</p>
+            <div class="mce-cap__tags">
+              <span class="mce-cap__tag">Meta Ads</span>
+              <span class="mce-cap__tag">TikTok Creative</span>
+              <span class="mce-cap__tag">YouTube Shorts</span>
+              <span class="mce-cap__tag">Hook Testing</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="mce-cap reveal">
+          <span class="mce-cap__num">04</span>
+          <h3 class="mce-cap__title">UGC &amp; Creator Sourcing</h3>
+          <div class="mce-cap__body">
+            <p class="mce-cap__desc">We cast, brief, and manage creators who make your product look like someone's favorite thing — not a sponsored post. Every asset ships with full paid-ads and whitelisting rights built into the contract.</p>
+            <div class="mce-cap__tags">
+              <span class="mce-cap__tag">Creator Casting</span>
+              <span class="mce-cap__tag">Native UGC</span>
+              <span class="mce-cap__tag">Whitelisting Rights</span>
+              <span class="mce-cap__tag">Spark Ads</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="mce-cap reveal">
+          <span class="mce-cap__num">05</span>
+          <h3 class="mce-cap__title">Photography &amp; Visual Identity</h3>
+          <div class="mce-cap__body">
+            <p class="mce-cap__desc">Product, lifestyle, and brand stills engineered for every surface a customer sees you on — site, PDPs, Amazon, email, meta. Color-graded, retouched, and export-ready for the channel each asset lives on.</p>
+            <div class="mce-cap__tags">
+              <span class="mce-cap__tag">Product Stills</span>
+              <span class="mce-cap__tag">Lifestyle</span>
+              <span class="mce-cap__tag">Amazon A+</span>
+              <span class="mce-cap__tag">Retouching</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="mce-cap reveal">
+          <span class="mce-cap__num">06</span>
+          <h3 class="mce-cap__title">Post &amp; Delivery</h3>
+          <div class="mce-cap__body">
+            <p class="mce-cap__desc">Editing, color, sound, motion graphics, platform adaptations, and a cloud asset library organized by month and campaign. Everything you need to publish, nothing you have to chase down.</p>
+            <div class="mce-cap__tags">
+              <span class="mce-cap__tag">Editorial</span>
+              <span class="mce-cap__tag">Color &amp; Finishing</span>
+              <span class="mce-cap__tag">Motion Graphics</span>
+              <span class="mce-cap__tag">Asset Management</span>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== BOOK A CALL ============== -->
+  <section class="mce-book" id="book">
+    <div class="mce-book__inner">
+      <div class="mce-book__head">
+        <span class="mce-book__eyebrow reveal">Book your strategy call</span>
+        <h2>
+          <span class="split-chars" data-split-chars>Pick a time.</span><br/>
+          <span class="split-chars" data-split-chars style="--stagger-base: 0.35s;">We'll <span class="accent">build you</span></span>
+          <span class="split-chars" data-split-chars style="--stagger-base: 0.7s;">the right package.</span>
+        </h2>
+        <p class="mce-book__sub reveal" style="transition-delay: 1.05s;">
+          A 20-minute call to understand your brand, your goals, and what a Monthly Content Engine would actually look like for you. If we're the right fit, we'll walk through tailored packages on the call. If we're not, we'll tell you — and point you to who is.
+        </p>
+      </div>
+
+      <div class="mce-calendar reveal">
+        <div class="mce-calendar__frame">
+          <!-- Cal inline embed code begins — cal.com/artistaent/20min -->
+          <div style="width:100%;height:100%;overflow:auto" id="my-cal-inline-20min"></div>
+          <script type="text/javascript">
+            (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if(typeof namespace === "string"){cal.ns[namespace] = cal.ns[namespace] || api;p(cal.ns[namespace], ar);p(cal, ["initNamespace", namespace]);} else p(cal, ar); return;} p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
+            Cal("init", "20min", {origin:"https://app.cal.com"});
+            Cal.config = Cal.config || {};
+            Cal.config.forwardQueryParams = true;
+
+            Cal.ns["20min"]("inline", {
+              elementOrSelector:"#my-cal-inline-20min",
+              config: {"layout":"month_view","useSlotsViewOnSmallScreen":"true"},
+              calLink: "artistaent/20min",
+            });
+
+            Cal.ns["20min"]("ui", {"hideEventTypeDetails":false,"layout":"month_view","theme":"light","cssVarsPerTheme":{"light":{"cal-brand":"#2f6bff"}}});
+          </script>
+          <!-- Cal inline embed code ends -->
+        </div>
+      </div>
+
+      <div class="mce-book__promise">
+        <div class="mce-promise reveal">
+          <span class="mce-promise__num">01</span>
+          <div>
+            <h4>Custom scope</h4>
+            <p>Packages are built on the call around your goals, platforms, and the volume you actually need.</p>
+          </div>
+        </div>
+        <div class="mce-promise reveal" style="transition-delay: 0.1s;">
+          <span class="mce-promise__num">02</span>
+          <div>
+            <h4>Talk to the makers</h4>
+            <p>You'll be on with the team producing the work — not a sales rep reading from a deck.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== THE REAL PITCH — PAS FRAMEWORK ============== -->
+  <section class="mce-pas">
+    <div class="mce-pas__inner">
+      <span class="mce-pas__eyebrow reveal">Why most brands plateau</span>
+      <h2 class="reveal">
+        <span class="split-chars" data-split-chars>Most brands post more.</span><br/>
+        <span class="split-chars" data-split-chars style="--stagger-base: 0.4s;">The best brands build</span>
+        <span class="split-chars" data-split-chars style="--stagger-base: 0.75s;"><span class="accent">systems</span>.</span>
+      </h2>
+
+      <p class="reveal">
+        You've hired videographers. Tried agencies. Trained an in-house marketer or two. And still — <strong>every month starts with a scramble</strong>. Briefs get re-written. Brand voice drifts. Ads go stale. Paid performance dips. By the time you're happy with a creative concept, you need six more just like it.
+      </p>
+
+      <p class="reveal">
+        The brands winning right now aren't making <em>more</em> content. They're making content on a <em>system</em> — one that compounds. Fewer surprise invoices. Fewer "who's editing this?" Slack threads. More reels in market. More campaigns that land.
+      </p>
+
+      <p class="reveal">
+        That's exactly what the <strong>Monthly Content Engine</strong> was built to be: your outsourced creative department, operating on a monthly rhythm, run by a team that treats your brand like we're on the cap table.
+      </p>
+
+      <p class="mce-pas__kicker reveal">
+        One partner. One rhythm. <br/><span class="accent">Content that compounds.</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============== FOOTER ============== -->
+  <footer class="mce-footer">
+    <span>ARTISTA ENT. — MONTHLY CONTENT ENGINE</span>
+    <span>COPYRIGHT ©2026 ARTISTA ENT.</span>
+  </footer>
+
+  <!-- ============== NEWSLETTER POPUP ============== -->
+  <div class="nl-popup" id="nlPopup" role="dialog" aria-modal="true" aria-labelledby="nlTitle" aria-hidden="true" data-lenis-prevent>
+    <div class="nl-popup__card">
+      <button class="nl-popup__close" type="button" aria-label="Close">&times;</button>
+      <h2 class="nl-popup__title" id="nlTitle">Subscribe to our newsletter.</h2>
+      <p class="nl-popup__sub">Ideas on video, strategy, and content built to move brands</p>
+      <form class="nl-popup__form" novalidate>
+        <input class="nl-popup__input" type="email" name="EMAIL" placeholder="Your email" autocomplete="email" aria-label="Email address" required>
+        <button class="nl-popup__btn" type="submit">Subscribe</button>
+      </form>
+      <p class="nl-popup__error" role="alert"></p>
+      <p class="nl-popup__done" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Subscribed</p>
+      <p class="nl-popup__note">Check your inbox to confirm your subscription.</p>
+    </div>
+  </div>
+  <script>
+  /* ------------------------------------------------------------------
+     Newsletter popup -> Mailchimp
+     Paste your Mailchimp form action URL between the quotes below
+     (Mailchimp: Forms > Other forms > Embedded form > the address after form action=).
+     Until it's filled in, the popup only appears when you preview the page
+     on your own computer, so real visitors never see an unconnected form.
+     ------------------------------------------------------------------ */
+  (function () {
+    var MAILCHIMP_URL = "https://artistaent.us19.list-manage.com/subscribe/post?u=284fb066e88b26eb558f93758&id=8b6841b9a7&f_id=0015a8e6f0";
+    var MAILCHIMP_TAGS = "24301440";   // the "tags" value from the Mailchimp form code
+    var SHOW_AFTER_MS = 3000;
+    var STORE_KEY = "artista_mce_newsletter";
+
+    var popup = document.getElementById("nlPopup");
+    if (!popup) return;
+    var form = popup.querySelector(".nl-popup__form");
+    var input = popup.querySelector(".nl-popup__input");
+    var btn = popup.querySelector(".nl-popup__btn");
+    var errorEl = popup.querySelector(".nl-popup__error");
+    var connected = /list-manage\.com\/subscribe\/post/.test(MAILCHIMP_URL);
+    var local = location.protocol === "file:" || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+
+    function seen() { try { return localStorage.getItem(STORE_KEY); } catch (e) { return null; } }
+    function remember(v) { try { localStorage.setItem(STORE_KEY, v); } catch (e) {} }
+    if (seen() || (!connected && !local)) return;
+
+    var lastFocus = null;
+    function open() {
+      lastFocus = document.activeElement;
+      popup.classList.add("is-open");
+      popup.setAttribute("aria-hidden", "false");
+      document.body.classList.add("nl-open");
+      document.documentElement.style.overflow = "hidden";
+      remember("shown");
+      setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (e) {} }, 400);
+    }
+    function close() {
+      popup.classList.remove("is-open");
+      popup.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("nl-open");
+      document.documentElement.style.overflow = "";
+      if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+    }
+    popup.querySelector(".nl-popup__close").addEventListener("click", close);
+    popup.addEventListener("click", function (e) { if (e.target === popup) close(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && popup.classList.contains("is-open")) close();
+    });
+
+    function showDone(needsConfirm) {
+      popup.classList.add("is-done");
+      if (needsConfirm) popup.classList.add("is-confirm");
+      remember("subscribed");
+    }
+
+    // Mailchimp's JSON endpoint keeps visitors on the page (no redirect to a Mailchimp page).
+    function sendToMailchimp(email) {
+      return new Promise(function (resolve, reject) {
+        var cb = "nlMailchimp" + Date.now();
+        var url = new URL(MAILCHIMP_URL.replace(/&amp;/g, "&"));
+        url.pathname = url.pathname.replace(/\/subscribe\/post(-json)?$/, "/subscribe/post-json");
+        url.searchParams.set("EMAIL", email);
+        url.searchParams.set("b_" + url.searchParams.get("u") + "_" + url.searchParams.get("id"), "");
+        if (MAILCHIMP_TAGS) url.searchParams.set("tags", MAILCHIMP_TAGS);
+        url.searchParams.set("c", cb);
+        var tag = document.createElement("script");
+        var timer = setTimeout(function () { finish(); reject(new Error("timeout")); }, 12000);
+        function finish() { clearTimeout(timer); window[cb] = function () {}; tag.remove(); }
+        window[cb] = function (data) { finish(); resolve(data || {}); };
+        tag.onerror = function () { finish(); reject(new Error("network")); };
+        tag.src = url.toString();
+        document.body.appendChild(tag);
+      });
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var email = input.value.trim();
+      errorEl.textContent = "";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errorEl.textContent = "Please enter a valid email.";
+        input.focus();
+        return;
+      }
+      if (!connected) {   // local preview only: nothing is sent
+        console.info("Newsletter popup: Mailchimp isn't connected yet, so this preview didn't send anything.");
+        showDone(false);
+        return;
+      }
+      btn.disabled = true;
+      sendToMailchimp(email).then(function (res) {
+        var msg = String(res.msg || "");
+        if (res.result === "success") showDone(/confirm/i.test(msg));
+        else if (/already subscribed/i.test(msg)) showDone(false);
+        else if (/^\d+ - /.test(msg)) errorEl.textContent = "Please enter a valid email.";
+        else if (/too many/i.test(msg)) errorEl.textContent = "Too many attempts. Please try again in a few minutes.";
+        else errorEl.textContent = "Something went wrong. Please try again.";
+      }).catch(function () {
+        errorEl.textContent = "Couldn't reach the newsletter service. Please try again.";
+      }).then(function () { btn.disabled = false; });
+    });
+
+    setTimeout(open, SHOW_AFTER_MS);
+  })();
+  </script>
+
+  <script src="js/script.js" defer></script>
+</body>
+</html>

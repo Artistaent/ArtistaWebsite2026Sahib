@@ -2243,3 +2243,90 @@ body.page-about {
   text-align: right;
   z-index: 5;
 }
+
+/* ============================================================
+   FEATURED WORK — 9:16 REELS SLIDER
+   - Replaces the two-video pair: 8 vertical reels, the centre one
+     enlarged and playing, the rest stacked smaller left and right
+   - The stage is a size container, so the centre reel fills the
+     space left above the logo strip on any screen height
+   ============================================================ */
+.work-wrap--reels { grid-template-rows: minmax(0, 1fr) auto; }
+.work-reels {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+}
+.work-reels__stage {
+  position: relative;
+  height: 100%;
+  container-type: size;
+  touch-action: pan-y;          /* sideways swipes go to the slider, vertical still scrolls */
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+.work-reels__stage:active { cursor: grabbing; }
+.work-reels__stage:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 6px; border-radius: 12px; }
+.work-reels__stage > * {
+  --w: min(calc((100cqh - 24px) * 9 / 16), 64cqw);   /* centre reel width */
+}
+.work-reel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--w);
+  aspect-ratio: 9 / 16;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0e0e0e;
+  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.3);   /* short, soft: fades out before the logo strip */
+  transform: translate(-50%, -50%) translateX(calc(var(--x, 0) * var(--w))) scale(var(--s, 1));
+  opacity: var(--op, 1);
+  z-index: var(--z, 1);
+  transition:
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.work-reel.is-active { box-shadow: 0 18px 36px -16px rgba(0, 0, 0, 0.4); }
+/* Side reels fade back into the cream background */
+.work-reel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--c-bg-light);
+  opacity: var(--veil, 0);
+  transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+/* Vimeo frame covers the 9:16 card (16:9 placeholders are centre-cropped;
+   true 9:16 reels fill it exactly) */
+.work-reel iframe {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 16 / 9;
+  transform: translateX(-50%);
+  border: 0;
+  display: block;
+  pointer-events: none;
+  background: #000;
+}
+body:has(.work-reel:hover) #cursor-blob { opacity: 0 !important; }
+
+/* Tablets & phones: sections grow to their content, so give the stage a height */
+@media (max-width: 1024px) {
+  .work-reels { height: auto; }
+  .work-reels__stage { height: clamp(420px, 70vh, 640px); }
+}
+@media (max-width: 600px) {
+  /* phones: the reel is width-limited, so size the stage to fit it exactly */
+  .work-reels__stage { height: calc((100vw - 2 * var(--pad-x)) * 0.64 * 16 / 9 + 24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-reel, .work-reel::after { transition-duration: 1ms; }
+}
