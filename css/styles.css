@@ -2439,3 +2439,9 @@ body:has(.work-reel:hover) #cursor-blob { opacity: 0 !important; }
 @media (prefers-reduced-motion: reduce) {
   .work-reel, .work-reel::after { transition-duration: 1ms; }
 }
+
+/* Home contact section: on phones the line under "Looking to work with us?"
+   breaks between its two sentences so it stays on screen */
+@media (max-width: 600px) {
+  .sec-contact .lede span { display: block; }
+}
