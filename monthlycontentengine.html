@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://player.vimeo.com" />
+  <link rel="preconnect" href="https://i.vimeocdn.com" />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=Allura&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
@@ -130,6 +131,14 @@
       height: 100%;
       border: 0;
     }
+    /* Still frame from the reel, shown until the Vimeo player is actually playing */
+    .mce-hero__poster {
+      position: absolute;
+      inset: 0;
+      background: #000 url("https://i.vimeocdn.com/video/2154045754-e8670ead280ee77055aeacb5363d1bece06b7fcf23baf5c421997fd22ce2b89f-d_1280?region=us") center / cover no-repeat;
+      pointer-events: none;
+    }
+    .mce-hero__video.is-playing .mce-hero__poster { visibility: hidden; }
 
     /* ----- CTA button ----- */
     .mce-hero__cta-wrap {
@@ -1012,13 +1021,14 @@
       </div>
 
       <!-- Video box -->
-      <div class="mce-hero__video reveal">
+      <div class="mce-hero__video">
         <iframe
           src="https://player.vimeo.com/video/1189513043?autoplay=1&loop=1&muted=1&background=1&dnt=1"
           title="Monthly Content Engine — a look at the work"
           frameborder="0"
           allow="autoplay; fullscreen; picture-in-picture"
           allowfullscreen></iframe>
+        <div class="mce-hero__poster" aria-hidden="true"></div>
       </div>
     </div>
   </section>
@@ -1519,6 +1529,30 @@
       var nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0;
       window.scrollTo({ top: Math.max(0, y - nav - 16), behavior: reduce ? "auto" : "smooth" });
     }
+  })();
+  </script>
+
+  <script>
+  /* Hero video: keep the still frame up until the Vimeo player reports real
+     playback, then switch straight to the video. */
+  (function () {
+    var box = document.querySelector(".mce-hero__video");
+    var frame = box && box.querySelector("iframe");
+    if (!frame) return;
+    function show() { box.classList.add("is-playing"); }
+    setTimeout(show, 8000);   // never leave the still up if Vimeo's player never reports back
+    var sdk = document.createElement("script");
+    sdk.src = "https://player.vimeo.com/api/player.js";
+    sdk.onerror = show;
+    sdk.onload = function () {
+      try {
+        var player = new Vimeo.Player(frame);
+        player.on("timeupdate", function playing(d) {
+          if (d && d.seconds > 0) { show(); player.off("timeupdate", playing); }
+        });
+      } catch (e) { show(); }
+    };
+    document.head.appendChild(sdk);
   })();
   </script>
 
