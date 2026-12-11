@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gallery — Artista Ent.</title>
+  <title>Our Work — Artista Ent.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=Allura&display=swap" rel="stylesheet" />
@@ -24,93 +24,125 @@
       } catch (e) {}
     })();
   </script>
-  <!--
-    NOTE: Lenis smooth-scroll is intentionally NOT loaded on this page.
-    The Time Machine slider hijacks wheel/touch via preventDefault to
-    drive the depth-stack animation; Lenis would intercept those events
-    and break the slider.
-  -->
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
   <style>
     /* ============================================================
-       TIME MACHINE — vertical depth-stack image slider
-       Vanilla port of the React + Framer Motion "time-machine" component.
-       Spring is approximated with a fast easeOut transform transition;
-       opacity + filter use a 200ms ease-in-out (matches original).
+       OUR WORK — one section per brand: name + copy on one side,
+       a photo stack on the other (sides alternate brand to brand).
+       The stack flips through photos with the wheel only while the
+       cursor is on it; anywhere else the wheel scrolls the page.
        ============================================================ */
-    body.page-gallery { background: #000; color: #fff; overflow: hidden; }
+    body.page-gallery { background: #000; color: #fff; }
+    body.page-work:has(.ow-stack:hover) #cursor-blob { opacity: 0; }
 
-    .time-machine {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100vh;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: transparent;       /* let the shader behind show through */
-      z-index: 1;                    /* above the canvas */
-      touch-action: none;            /* let our handlers own touch */
-    }
-    .tm-track {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .tm-card {
+    .ow-sr {
       position: absolute;
-      width: 85%;
-      max-width: 800px;
-      aspect-ratio: 16 / 9;
-      background: #000;
-      border-radius: 8px;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
       overflow: hidden;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
-      will-change: transform, opacity, filter;
-      transition:
-        transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-        opacity   200ms ease-in-out,
-        filter    200ms ease-in-out;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
     }
-    .tm-card img {
+
+    .ow-brand {
+      min-height: 100vh;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: calc(var(--nav-h) + 24px) var(--pad-x) clamp(24px, 4vw, 56px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas: "text media";
+      align-items: center;
+      gap: clamp(32px, 6vw, 110px);
+    }
+    .ow-brand--flip { grid-template-areas: "media text"; }
+    .ow-brand__text { grid-area: text; max-width: 540px; }
+    .ow-brand--flip .ow-brand__text { justify-self: end; }
+    .ow-brand__media { grid-area: media; container-type: inline-size; }
+
+    .ow-brand__name {
+      font-family: var(--f-display);
+      font-weight: 900;
+      font-size: clamp(44px, 5.6vw, 96px);
+      line-height: 0.92;
+      letter-spacing: 0.005em;
+      text-transform: uppercase;
+    }
+    .ow-brand__copy {
+      margin-top: clamp(18px, 2vw, 30px);
+      font-size: clamp(16px, 1.2vw, 19px);
+      line-height: 1.65;
+      color: rgba(255,255,255,0.72);
+    }
+
+    /* ----- Photo stack (the "time machine" depth stack) ----- */
+    .ow-stack {
+      --ratio: 0.8;                                   /* card width / height, set per brand */
+      --h-max: min(64vh, 640px);
+      --card-w: min(calc(var(--h-max) * var(--ratio)), 92cqw);
+      --card-h: calc(var(--card-w) / var(--ratio));
+      position: relative;
+      height: calc(var(--card-h) * 1.14);
+      touch-action: pan-y;               /* vertical swipes still scroll the page on phones */
+      -webkit-user-select: none;
+      user-select: none;
+      outline: none;
+    }
+    .ow-stack:focus-visible { outline: 1px solid rgba(255,255,255,0.5); outline-offset: 10px; border-radius: 14px; }
+    .ow-stack > img { display: none; }  /* source list — JS builds the cards from these */
+    .ow-card {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: var(--card-w);
+      height: var(--card-h);
+      margin-left: calc(var(--card-w) / -2);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #111 center / cover no-repeat;
+      box-shadow: 0 30px 60px -24px rgba(0,0,0,0.7);
+      pointer-events: none;               /* the stack's own box takes the wheel/swipes, not the (faded) cards */
+      transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease;
+    }
+    .ow-card img {
       display: block;
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      pointer-events: none;
-      user-select: none;
+      object-fit: contain;                /* whole photo, any shape; the blurred copy fills the rest */
     }
 
-    /* Tiny hint overlay so first-time visitors know to scroll */
-    .tm-hint {
-      position: fixed;
-      left: 50%;
-      bottom: 32px;
-      transform: translateX(-50%);
-      z-index: 50;
-      font-family: var(--f-display, "Inter", sans-serif);
+    .ow-hint {
+      margin-top: 18px;
+      text-align: center;
+      font-family: var(--f-display);
       font-size: 11px;
       letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.55);
-      pointer-events: none;
-      animation: tm-hint-fade 4s ease-in-out forwards;
+      color: rgba(255,255,255,0.45);
     }
-    @keyframes tm-hint-fade {
-      0%, 70% { opacity: 1; }
-      100%    { opacity: 0; }
+    .ow-hint__touch { display: none; }
+    @media (hover: none) {
+      .ow-hint__mouse { display: none; }
+      .ow-hint__touch { display: inline; }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .tm-card { transition: none; }
+    @media (max-width: 900px) {
+      .ow-brand,
+      .ow-brand--flip {
+        min-height: 0;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "text" "media";
+        gap: 28px;
+        padding: calc(var(--nav-h) + 8px) var(--pad-x) 48px;
+      }
+      .ow-brand--flip .ow-brand__text { justify-self: start; }
+      .ow-stack { --h-max: min(95vw, 500px); }
     }
   </style>
   <script id="mcjs">!function(c,h,i,m,p){m=c.createElement(h),p=c.getElementsByTagName(h)[0],m.async=1,m.src=i,p.parentNode.insertBefore(m,p)}(document,"script","https://chimpstatic.com/mcjs-connected/js/users/284fb066e88b26eb558f93758/594d5cdff1a73d94516013aa7.js");</script>
 </head>
-<body class="page-gallery">
+<body class="page-gallery page-work">
   <a href="index.html" class="nav-logo" aria-label="Artista Ent. — Home">
     <img src="images/artista-1.png" alt="Artista Ent." class="nav-logo__img">
   </a>
@@ -120,153 +152,264 @@
         <li><a href="index.html">Home</a></li>
         <li><a href="about.html">About Us</a></li>
         <li><a href="services.html">Services</a></li>
-        <li><a href="gallery.html" class="is-active">Gallery</a></li>
+        <li><a href="gallery.html" class="is-active">Our Work</a></li>
         <li><a href="contact.html">Contact Us</a></li>
       </ul>
     </nav>
   </header>
 
-  <!-- ============== TIME MACHINE SLIDER ============== -->
-  <main id="tm-stage" class="time-machine" aria-label="Image gallery">
-    <div id="tm-track" class="tm-track"></div>
+  <main class="ow-page">
+    <h1 class="ow-sr">Our Work</h1>
+
+    <!-- ============== SARELLY ============== -->
+    <section class="ow-brand" id="sarelly">
+      <div class="ow-brand__text">
+        <h2 class="ow-brand__name"><span class="split-chars" data-split-chars>Sarelly</span></h2>
+        <p class="ow-brand__copy reveal">We brought Sarelly’s beauty brand into the world of scripted entertainment through its Target US production. Our photography complements the campaign, capturing the personality and visual identity behind the brand. Each image extends the story beyond the screen. The collection can support social campaigns, website features, PR and retail marketing.</p>
+      </div>
+      <div class="ow-brand__media reveal">
+        <div class="ow-stack" style="--ratio: 0.78;" tabindex="0" aria-label="Sarelly photos. Use the arrow keys to browse.">
+          <img src="images/our-work/sarelly/sarelly-01.webp" data-blur="images/our-work/sarelly/sarelly-01-blur.jpg" width="900" height="1600" alt="Sarelly photo 1" loading="lazy" decoding="async">
+          <img src="images/our-work/sarelly/sarelly-02.webp" data-blur="images/our-work/sarelly/sarelly-02-blur.jpg" width="1057" height="1600" alt="Sarelly photo 2" loading="lazy" decoding="async">
+          <img src="images/our-work/sarelly/sarelly-03.webp" data-blur="images/our-work/sarelly/sarelly-03-blur.jpg" width="1446" height="1600" alt="Sarelly photo 3" loading="lazy" decoding="async">
+          <img src="images/our-work/sarelly/sarelly-04.webp" data-blur="images/our-work/sarelly/sarelly-04-blur.jpg" width="1600" height="900" alt="Sarelly photo 4" loading="lazy" decoding="async">
+        </div>
+        <p class="ow-hint" aria-hidden="true"><span class="ow-hint__mouse">Hover &amp; scroll to browse</span><span class="ow-hint__touch">Swipe to browse</span></p>
+      </div>
+    </section>
+
+    <!-- ============== DRYWATER ============== -->
+    <section class="ow-brand ow-brand--flip" id="drywater">
+      <div class="ow-brand__text">
+        <h2 class="ow-brand__name"><span class="split-chars" data-split-chars>DryWater</span></h2>
+        <p class="ow-brand__copy reveal">We built a diverse visual library for DryWater through ongoing creative production. Our imagery explores hydration through product storytelling, sport and everyday life. Each campaign contributes to a consistent brand identity across digital and retail environments. The assets can support websites, social media, paid advertising, email, Amazon and retail marketing.</p>
+      </div>
+      <div class="ow-brand__media reveal">
+        <div class="ow-stack" style="--ratio: 0.81;" tabindex="0" aria-label="DryWater photos. Use the arrow keys to browse.">
+          <img src="images/our-work/drywater/drywater-01.webp" data-blur="images/our-work/drywater/drywater-01-blur.jpg" width="1067" height="1600" alt="DryWater photo 1" loading="lazy" decoding="async">
+          <img src="images/our-work/drywater/drywater-02.webp" data-blur="images/our-work/drywater/drywater-02-blur.jpg" width="1600" height="1067" alt="DryWater photo 2" loading="lazy" decoding="async">
+          <img src="images/our-work/drywater/drywater-03.webp" data-blur="images/our-work/drywater/drywater-03-blur.jpg" width="1600" height="1067" alt="DryWater photo 3" loading="lazy" decoding="async">
+          <img src="images/our-work/drywater/drywater-04.webp" data-blur="images/our-work/drywater/drywater-04-blur.jpg" width="1067" height="1600" alt="DryWater photo 4" loading="lazy" decoding="async">
+          <img src="images/our-work/drywater/drywater-05.webp" data-blur="images/our-work/drywater/drywater-05-blur.jpg" width="900" height="1600" alt="DryWater photo 5" loading="lazy" decoding="async">
+          <img src="images/our-work/drywater/drywater-06.webp" data-blur="images/our-work/drywater/drywater-06-blur.jpg" width="1600" height="900" alt="DryWater photo 6" loading="lazy" decoding="async">
+          <img src="images/our-work/drywater/drywater-07.webp" data-blur="images/our-work/drywater/drywater-07-blur.jpg" width="1600" height="499" alt="DryWater photo 7" loading="lazy" decoding="async">
+          <img src="images/our-work/drywater/drywater-08.webp" data-blur="images/our-work/drywater/drywater-08-blur.jpg" width="1600" height="1067" alt="DryWater photo 8" loading="lazy" decoding="async">
+          <img src="images/our-work/drywater/drywater-09.webp" data-blur="images/our-work/drywater/drywater-09-blur.jpg" width="1067" height="1600" alt="DryWater photo 9" loading="lazy" decoding="async">
+          <img src="images/our-work/drywater/drywater-10.webp" data-blur="images/our-work/drywater/drywater-10-blur.jpg" width="1070" height="1600" alt="DryWater photo 10" loading="lazy" decoding="async">
+          <img src="images/our-work/drywater/drywater-11.webp" data-blur="images/our-work/drywater/drywater-11-blur.jpg" width="1600" height="1600" alt="DryWater photo 11" loading="lazy" decoding="async">
+          <img src="images/our-work/drywater/drywater-12.webp" data-blur="images/our-work/drywater/drywater-12-blur.jpg" width="1016" height="1600" alt="DryWater photo 12" loading="lazy" decoding="async">
+          <img src="images/our-work/drywater/drywater-13.webp" data-blur="images/our-work/drywater/drywater-13-blur.jpg" width="1067" height="1600" alt="DryWater photo 13" loading="lazy" decoding="async">
+          <img src="images/our-work/drywater/drywater-14.webp" data-blur="images/our-work/drywater/drywater-14-blur.jpg" width="1600" height="902" alt="DryWater photo 14" loading="lazy" decoding="async">
+          <img src="images/our-work/drywater/drywater-15.webp" data-blur="images/our-work/drywater/drywater-15-blur.jpg" width="1289" height="1600" alt="DryWater photo 15" loading="lazy" decoding="async">
+        </div>
+        <p class="ow-hint" aria-hidden="true"><span class="ow-hint__mouse">Hover &amp; scroll to browse</span><span class="ow-hint__touch">Swipe to browse</span></p>
+      </div>
+    </section>
+
+    <!-- ============== PROTEIN PINTS ============== -->
+    <section class="ow-brand" id="protein-pints">
+      <div class="ow-brand__text">
+        <h2 class="ow-brand__name"><span class="split-chars" data-split-chars>Protein Pints</span></h2>
+        <p class="ow-brand__copy reveal">We created content for Protein Pints that brings together indulgence and an active lifestyle. Our photography translates the brand’s personality into approachable, engaging visuals. The imagery is designed to work across product discovery and purchase touchpoints. From social campaigns to e-commerce, email and retail marketing, each asset has a purpose.</p>
+      </div>
+      <div class="ow-brand__media reveal">
+        <div class="ow-stack" style="--ratio: 1.33;" tabindex="0" aria-label="Protein Pints photos. Use the arrow keys to browse.">
+          <img src="images/our-work/protein-pints/protein-pints-01.webp" data-blur="images/our-work/protein-pints/protein-pints-01-blur.jpg" width="1600" height="900" alt="Protein Pints photo 1" loading="lazy" decoding="async">
+          <img src="images/our-work/protein-pints/protein-pints-02.webp" data-blur="images/our-work/protein-pints/protein-pints-02-blur.jpg" width="900" height="1600" alt="Protein Pints photo 2" loading="lazy" decoding="async">
+          <img src="images/our-work/protein-pints/protein-pints-03.webp" data-blur="images/our-work/protein-pints/protein-pints-03-blur.jpg" width="1600" height="900" alt="Protein Pints photo 3" loading="lazy" decoding="async">
+        </div>
+        <p class="ow-hint" aria-hidden="true"><span class="ow-hint__mouse">Hover &amp; scroll to browse</span><span class="ow-hint__touch">Swipe to browse</span></p>
+      </div>
+    </section>
+
+    <!-- ============== WAVE ============== -->
+    <section class="ow-brand ow-brand--flip" id="wave">
+      <div class="ow-brand__text">
+        <h2 class="ow-brand__name"><span class="split-chars" data-split-chars>Wave</span></h2>
+        <p class="ow-brand__copy reveal">We created photography for Wave that reflects the refreshing character of its sparkling water. Our approach centers on brand personality and everyday moments of refreshment. The resulting imagery gives the brand a flexible visual library. Built for social content, digital advertising, websites, email and retail campaigns.</p>
+      </div>
+      <div class="ow-brand__media reveal">
+        <div class="ow-stack" style="--ratio: 0.75;" tabindex="0" aria-label="Wave photos. Use the arrow keys to browse.">
+          <img src="images/our-work/wave/wave-01.webp" data-blur="images/our-work/wave/wave-01-blur.jpg" width="1067" height="1600" alt="Wave photo 1" loading="lazy" decoding="async">
+          <img src="images/our-work/wave/wave-02.webp" data-blur="images/our-work/wave/wave-02-blur.jpg" width="1169" height="1600" alt="Wave photo 2" loading="lazy" decoding="async">
+          <img src="images/our-work/wave/wave-03.webp" data-blur="images/our-work/wave/wave-03-blur.jpg" width="1067" height="1600" alt="Wave photo 3" loading="lazy" decoding="async">
+          <img src="images/our-work/wave/wave-04.webp" data-blur="images/our-work/wave/wave-04-blur.jpg" width="1013" height="1600" alt="Wave photo 4" loading="lazy" decoding="async">
+          <img src="images/our-work/wave/wave-05.webp" data-blur="images/our-work/wave/wave-05-blur.jpg" width="1600" height="1047" alt="Wave photo 5" loading="lazy" decoding="async">
+          <img src="images/our-work/wave/wave-06.webp" data-blur="images/our-work/wave/wave-06-blur.jpg" width="1600" height="1081" alt="Wave photo 6" loading="lazy" decoding="async">
+        </div>
+        <p class="ow-hint" aria-hidden="true"><span class="ow-hint__mouse">Hover &amp; scroll to browse</span><span class="ow-hint__touch">Swipe to browse</span></p>
+      </div>
+    </section>
+
+    <!-- ============== CELLEV8 ============== -->
+    <section class="ow-brand" id="cellev8">
+      <div class="ow-brand__text">
+        <h2 class="ow-brand__name"><span class="split-chars" data-split-chars>Cellev8</span></h2>
+        <p class="ow-brand__copy reveal">We developed photography for Cellev8 that brings its wellness-focused brand to life. Our creative approach connects the product with an active, health-conscious lifestyle. The imagery supports a consistent brand presence across the customer journey. Designed for websites, social media, email campaigns, digital ads and marketplace content.</p>
+      </div>
+      <div class="ow-brand__media reveal">
+        <div class="ow-stack" style="--ratio: 0.92;" tabindex="0" aria-label="Cellev8 photos. Use the arrow keys to browse.">
+          <img src="images/our-work/cellev8/cellev8-01.webp" data-blur="images/our-work/cellev8/cellev8-01-blur.jpg" width="901" height="1600" alt="Cellev8 photo 1" loading="lazy" decoding="async">
+          <img src="images/our-work/cellev8/cellev8-02.webp" data-blur="images/our-work/cellev8/cellev8-02-blur.jpg" width="1600" height="1510" alt="Cellev8 photo 2" loading="lazy" decoding="async">
+          <img src="images/our-work/cellev8/cellev8-03.webp" data-blur="images/our-work/cellev8/cellev8-03-blur.jpg" width="1260" height="1600" alt="Cellev8 photo 3" loading="lazy" decoding="async">
+          <img src="images/our-work/cellev8/cellev8-04.webp" data-blur="images/our-work/cellev8/cellev8-04-blur.jpg" width="1600" height="976" alt="Cellev8 photo 4" loading="lazy" decoding="async">
+          <img src="images/our-work/cellev8/cellev8-05.webp" data-blur="images/our-work/cellev8/cellev8-05-blur.jpg" width="1173" height="1600" alt="Cellev8 photo 5" loading="lazy" decoding="async">
+          <img src="images/our-work/cellev8/cellev8-06.webp" data-blur="images/our-work/cellev8/cellev8-06-blur.jpg" width="1600" height="1146" alt="Cellev8 photo 6" loading="lazy" decoding="async">
+        </div>
+        <p class="ow-hint" aria-hidden="true"><span class="ow-hint__mouse">Hover &amp; scroll to browse</span><span class="ow-hint__touch">Swipe to browse</span></p>
+      </div>
+    </section>
+
   </main>
-  <div class="tm-hint" aria-hidden="true">scroll · drag · ←  →</div>
 
   <script src="js/script.js" defer></script>
   <script>
     /* ============================================================
-       TIME MACHINE — vanilla JS port
-       - Continuous index (unbounded ±) with positive-modulo image lookup
-         so the stack loops infinitely in both directions.
-       - Wheel + touch events accumulate delta then advance one step
-         per SCROLL_THRESHOLD, throttled to MIN_UPDATE_INTERVAL ms.
-       - Arrow keys advance ±1.
-       - 20 reusable card DOM nodes (BUFFER_SIZE*2 + visible + 1) — never
-         create or destroy nodes; we just rewrite transform/src per render.
+       PHOTO STACKS
+       Each .ow-stack lists its photos as <img> tags; this turns them
+       into a depth stack. The front photo flies forward and fades as
+       the next one comes up; the next three peek out behind it.
+       - Mouse/trackpad: the wheel flips photos only while the cursor
+         is on the stack. If the page was already scrolling when the
+         stack arrived under the cursor, the page keeps scrolling until
+         the wheel pauses.
+       - Touch: swipe left/right on the stack. Up/down scrolls the page.
+       - Keyboard: focus a stack and use the arrow keys.
        ============================================================ */
     (function () {
-      const IMAGES = [
-        "images/gallery%20photos/0O4A2373-Edit.jpg",
-        "images/gallery%20photos/Fab-2038.JPEG",
-        "images/gallery%20photos/DSC08543%20(1).jpg",
-        "images/gallery%20photos/Fab-11663.jpg",
-        "images/gallery%20photos/Fab-13428.jpg",
-        "images/gallery%20photos/Fab-13522.jpg",
-        "images/gallery%20photos/Fab-13547.jpg",
-        "images/gallery%20photos/Fab-8139.jpg",
-      ];
+      var STEP_PX = 40;          // wheel distance per photo
+      var STEP_GAP_MS = 75;      // fastest flip rate
+      var PAGE_GESTURE_MS = 400; // a wheel gesture that was scrolling the page keeps doing so
+      var VISIBLE = 3;           // photos peeking behind the front one
+      var BEHIND = 2, AHEAD = VISIBLE + 2;
+      var lastPageWheel = 0;
 
-      const FRAME_OFFSET = -30;
-      const FRAMES_VISIBLE_LENGTH = 3;
-      const SCROLL_THRESHOLD = 40;
-      const BUFFER_SIZE = 8;
-      const MIN_UPDATE_INTERVAL = 75;
-      const TOTAL_CARDS = BUFFER_SIZE * 2 + FRAMES_VISIBLE_LENGTH + 1;
+      // Remember when the wheel last scrolled the page (anywhere outside a stack)
+      window.addEventListener("wheel", function (e) {
+        if (!(e.target && e.target.closest && e.target.closest(".ow-stack"))) lastPageWheel = performance.now();
+      }, { passive: true, capture: true });
 
-      function clamp(v, min, max) { return Math.min(Math.max(v, min), max); }
       function posMod(n, m) { return ((n % m) + m) % m; }
 
-      const stage = document.getElementById("tm-stage");
-      const track = document.getElementById("tm-track");
+      document.querySelectorAll(".ow-stack").forEach(function (stage) {
+        var list = Array.prototype.map.call(stage.querySelectorAll("img"), function (img) {
+          return { src: img.getAttribute("src"), blur: img.getAttribute("data-blur"), alt: img.getAttribute("alt") || "" };
+        });
+        if (!list.length) return;
+        stage.textContent = "";
 
-      // Pre-create cards once and reuse them
-      const cards = [];
-      for (let i = 0; i < TOTAL_CARDS; i++) {
-        const card = document.createElement("div");
-        card.className = "tm-card";
-        const img = document.createElement("img");
-        img.alt = "";
-        img.draggable = false;
-        card.appendChild(img);
-        track.appendChild(card);
-        cards.push(card);
-      }
+        var cards = {}, spare = [], current = 0, gap = 0;
+        var wheelSum = 0, lastStep = 0;
 
-      let currentIndex = 0;
-      let scrollAccumulator = 0;
-      let lastUpdateTime = Date.now();
-      let touchStartY = 0;
+        function makeCard() {
+          var card = spare.pop();
+          if (card) return card;
+          card = document.createElement("div");
+          card.className = "ow-card";
+          var img = document.createElement("img");
+          img.alt = "";
+          img.loading = "lazy";
+          img.decoding = "async";
+          img.draggable = false;
+          card.appendChild(img);
+          stage.appendChild(card);
+          return card;
+        }
 
-      function render() {
-        const start = currentIndex - BUFFER_SIZE;
-        for (let i = 0; i < TOTAL_CARDS; i++) {
-          const cardIndex = start + i;
-          const offsetIndex = cardIndex - currentIndex;
-          const blur = currentIndex > cardIndex ? 2 : 0;
-          const opacity = currentIndex > cardIndex ? 0 : 1;
-          const scale = clamp(1 - offsetIndex * 0.08, 0.08, 2);
-          const y = clamp(
-            offsetIndex * FRAME_OFFSET,
-            FRAME_OFFSET * FRAMES_VISIBLE_LENGTH,
-            Number.POSITIVE_INFINITY
-          );
-          const imageIndex = posMod(cardIndex, IMAGES.length);
-
-          const card = cards[i];
-          card.style.transform = "translate3d(0, " + y + "px, 0) scale(" + scale + ")";
-          card.style.opacity = opacity;
-          card.style.filter = "blur(" + blur + "px)";
-          card.style.zIndex = 1000 - cardIndex;
-
-          const img = card.firstElementChild;
-          const src = IMAGES[imageIndex];
-          if (img.dataset.src !== src) {
-            img.src = src;
-            img.dataset.src = src;
+        function render(instant) {
+          var keep = {};
+          for (var k = current - BEHIND; k <= current + AHEAD; k++) {
+            keep[k] = true;
+            var card = cards[k], fresh = !card;
+            if (fresh) card = cards[k] = makeCard();
+            var off = k - current;
+            var item = list[posMod(k, list.length)];
+            if (card.dataset.src !== item.src) {
+              card.dataset.src = item.src;
+              card.firstChild.src = item.src;
+              card.style.backgroundImage = item.blur ? 'url("' + item.blur + '")' : "";
+            }
+            var scale = Math.min(Math.max(1 - off * 0.08, 0.08), 2);
+            var y = Math.max(off * -gap, -gap * VISIBLE);
+            if (fresh || instant) card.style.transition = "none";
+            card.style.transform = "translate3d(0," + y.toFixed(1) + "px,0) scale(" + scale.toFixed(3) + ")";
+            card.style.opacity = off < 0 ? "0" : "1";
+            card.style.zIndex = String(100 - off);
+            card.setAttribute("aria-hidden", off === 0 ? "false" : "true");
+            card.firstChild.alt = off === 0 ? item.alt : "";
+            if (fresh || instant) { void card.offsetWidth; card.style.transition = ""; }
           }
+          Object.keys(cards).forEach(function (k) {
+            if (!keep[k]) { cards[k].style.opacity = "0"; spare.push(cards[k]); delete cards[k]; }
+          });
         }
-      }
 
-      function step(delta) {
-        currentIndex += delta;
-        render();
-      }
+        function step(dir) { current += dir; render(false); }
 
-      function tryAdvance() {
-        if (Math.abs(scrollAccumulator) < SCROLL_THRESHOLD) return;
-        const now = Date.now();
-        if (now - lastUpdateTime < MIN_UPDATE_INTERVAL) return;
-        const delta = scrollAccumulator > 0 ? 1 : -1;
-        step(delta);
-        scrollAccumulator = 0;
-        lastUpdateTime = now;
-      }
-
-      function handleWheel(e) {
-        e.preventDefault();
-        scrollAccumulator += e.deltaY;
-        tryAdvance();
-      }
-
-      function handleTouchStart(e) {
-        touchStartY = e.touches[0].clientY;
-      }
-      function handleTouchMove(e) {
-        e.preventDefault();
-        const touchY = e.touches[0].clientY;
-        const deltaY = touchStartY - touchY;
-        touchStartY = touchY;
-        scrollAccumulator += deltaY;
-        tryAdvance();
-      }
-
-      function handleKeydown(e) {
-        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-          e.preventDefault();
-          step(1);
-        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-          e.preventDefault();
-          step(-1);
+        function measure() {
+          var probe = cards[current];
+          gap = (probe ? probe.offsetHeight : stage.offsetHeight) * 0.068;
+          render(true);
         }
-      }
 
-      stage.addEventListener("wheel", handleWheel, { passive: false });
-      stage.addEventListener("touchstart", handleTouchStart, { passive: false });
-      stage.addEventListener("touchmove", handleTouchMove, { passive: false });
-      window.addEventListener("keydown", handleKeydown);
+        render(true);
+        measure();
+        if ("ResizeObserver" in window) new ResizeObserver(measure).observe(stage);
 
-      // Initial paint
-      render();
+        // Load this brand's photos a little before the stack scrolls into view
+        if ("IntersectionObserver" in window) {
+          var io = new IntersectionObserver(function (entries) {
+            if (!entries[0].isIntersecting) return;
+            io.disconnect();
+            list.forEach(function (item) { var im = new Image(); im.decoding = "async"; im.src = item.src; if (item.blur) new Image().src = item.blur; });
+          }, { rootMargin: "800px 0px" });
+          io.observe(stage);
+        }
+
+        // Wheel: flip photos while the cursor is on the stack
+        stage.addEventListener("wheel", function (e) {
+          if (e.ctrlKey) return;                            // pinch-zoom
+          var now = performance.now();
+          if (now - lastPageWheel < PAGE_GESTURE_MS) {      // the page was scrolling: let it carry on
+            lastPageWheel = now;
+            return;
+          }
+          e.preventDefault();
+          e.stopPropagation();                              // keeps the smooth-scroll from moving the page
+          var d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+          if (e.deltaMode === 1) d *= 16; else if (e.deltaMode === 2) d *= window.innerHeight;
+          wheelSum += d;
+          if (Math.abs(wheelSum) >= STEP_PX && now - lastStep >= STEP_GAP_MS) {
+            step(wheelSum > 0 ? 1 : -1);
+            wheelSum = 0;
+            lastStep = now;
+          }
+        }, { passive: false });
+
+        // Touch: swipe sideways to flip
+        var sx = 0, sy = 0, swiping = false;
+        stage.addEventListener("pointerdown", function (e) {
+          if (e.pointerType === "mouse") return;
+          swiping = true; sx = e.clientX; sy = e.clientY;
+        });
+        stage.addEventListener("pointermove", function (e) {
+          if (!swiping) return;
+          var dx = e.clientX - sx, dy = e.clientY - sy;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            step(dx < 0 ? 1 : -1);
+            swiping = false;                                  // one photo per swipe
+          }
+        });
+        ["pointerup", "pointercancel", "pointerleave"].forEach(function (type) {
+          stage.addEventListener(type, function () { swiping = false; });
+        });
+
+        // Keyboard
+        stage.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); step(1); }
+          else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); step(-1); }
+        });
+      });
     })();
   </script>
 

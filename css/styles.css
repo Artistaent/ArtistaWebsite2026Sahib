@@ -2302,7 +2302,15 @@ body.page-about {
    - The stage is a size container, so the centre reel fills the
      space left above the logo strip on any screen height
    ============================================================ */
-.work-wrap--reels { grid-template-rows: minmax(0, 1fr) auto; }
+.work-wrap--reels { grid-template-rows: auto minmax(0, 1fr) auto; }
+/* "Featured Social Ads" title above the reels */
+.work-reels__title {
+  text-align: center;
+  font-size: clamp(22px, 2.6vw, 40px);
+  line-height: 1;
+  text-wrap: balance;
+  color: var(--c-ink);
+}
 .work-reels {
   position: relative;
   height: 100%;

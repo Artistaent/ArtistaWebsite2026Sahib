@@ -76,12 +76,14 @@
       font-family: var(--f-display);
       font-weight: 900;
       text-transform: uppercase;
-      font-size: clamp(32px, calc(7vw - 20px), 100px);
-      line-height: 0.88;
+      font-size: clamp(28px, calc(4vw - 4px), 62px);
+      line-height: 1;
       letter-spacing: -0.01em;
-      max-width: 16ch;
       margin: 0 auto;
     }
+    /* Two-line headline with "that sells" in Artista blue. Each part wraps evenly on small screens. */
+    .mce-hero h1 .split-chars { text-wrap: balance; }
+    .mce-hero h1 .h1-accent { color: var(--c-accent); }
     .mce-hero h1 .accent { color: var(--c-accent); }
     .mce-hero h1 .outline {
       color: transparent;
@@ -189,6 +191,160 @@
       margin-right: 10px;
       box-shadow: 0 0 8px #3ddc84;
       vertical-align: middle;
+    }
+
+    /* ----- Offer: audit button -> name + email -> calendar ----- */
+    .mce-hero__pitch { text-wrap: balance; }
+    .mce-offer {
+      max-width: 700px;
+      margin: clamp(28px, 2.6vw, 44px) auto 0;
+    }
+    .mce-audit { transition: height 480ms var(--ease); }
+    .mce-audit__btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 62px;
+      padding: 10px 28px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--c-accent);
+      color: #fff;
+      font-family: var(--f-body);
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.005em;
+      text-wrap: balance;
+      cursor: pointer;
+      box-shadow: 0 20px 50px -18px rgba(47,107,255,0.6);
+      transition: transform 400ms var(--ease-expo), background 320ms var(--ease), box-shadow 320ms var(--ease);
+    }
+    .mce-audit__btn:hover {
+      background: #4780ff;
+      transform: translateY(-2px);
+      box-shadow: 0 28px 60px -18px rgba(47,107,255,0.75);
+    }
+    .mce-audit.is-open .mce-audit__btn { display: none; }
+    .mce-audit__form {
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 0 0 1px rgba(10,10,10,0.06), 0 20px 50px -18px rgba(47,107,255,0.45);
+      animation: mceAuditMorph 560ms var(--ease) both;
+    }
+    .mce-audit__form[hidden] { display: none; }
+    .mce-audit__form > * { animation: mceAuditIn 460ms var(--ease) 140ms both; }
+    @keyframes mceAuditMorph {
+      from { background-color: var(--c-accent); box-shadow: 0 0 0 1px rgba(10,10,10,0), 0 20px 50px -18px rgba(47,107,255,0.6); }
+    }
+    @keyframes mceAuditIn {
+      from { opacity: 0; transform: translateY(6px); }
+    }
+    .mce-audit__field {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 50px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 10px;
+      background: rgba(47,107,255,0.07);
+      color: var(--c-ink);
+      font-family: var(--f-body);
+      font-size: 16px;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: background 240ms var(--ease), box-shadow 240ms var(--ease);
+    }
+    .mce-audit__field[type="email"] { flex-grow: 1.35; }
+    .mce-audit__field::placeholder { color: rgba(10,10,10,0.45); }
+    .mce-audit__field:focus {
+      outline: none;
+      background: #fff;
+      box-shadow: inset 0 0 0 1.5px var(--c-accent);
+    }
+    .mce-audit__go {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      height: 50px;
+      padding: 0 22px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--c-accent);
+      color: #fff;
+      font-family: var(--f-body);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 320ms var(--ease);
+    }
+    .mce-audit__go:hover { background: #4780ff; }
+    .mce-audit__go svg { width: 26px; height: 10px; transition: transform 360ms var(--ease); }
+    .mce-audit__go:hover svg { transform: translateX(4px); }
+    .mce-audit__btn:focus-visible,
+    .mce-audit__go:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 3px; }
+    .mce-offer__sub {
+      margin: 14px 0 0;
+      font-family: var(--f-body);
+      font-size: 14px;
+      color: rgba(10,10,10,0.55);
+    }
+
+    /* ----- Results ----- */
+    .mce-stats {
+      max-width: 700px;
+      margin: clamp(26px, 2.4vw, 40px) auto 0;
+      padding-top: clamp(24px, 2.2vw, 34px);
+      border-top: 1px solid rgba(10,10,10,0.12);
+    }
+    .mce-stats__row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .mce-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .mce-stat__num {
+      font-family: var(--f-body);
+      font-weight: 700;
+      font-size: clamp(26px, 2.6vw, 40px);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--c-ink);
+    }
+    .mce-stat__label {
+      font-family: var(--f-body);
+      font-size: 15px;
+      line-height: 1.3;
+      color: rgba(10,10,10,0.62);
+    }
+    .mce-stats__note {
+      margin: clamp(18px, 1.8vw, 26px) 0 0;
+      font-family: var(--f-body);
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(10,10,10,0.5);
+      text-wrap: balance;
+    }
+    @media (max-width: 560px) {
+      .mce-audit__btn { font-size: 16px; padding: 10px 18px; }
+      .mce-audit__form { flex-direction: column; padding: 8px; gap: 8px; }
+      .mce-audit__field,
+      .mce-audit__field[type="email"] { flex: none; height: 52px; }
+      .mce-audit__go { height: 52px; }
+      .mce-stats__row { gap: 8px; }
+      .mce-stat__num { font-size: clamp(22px, 7vw, 26px); }
+      .mce-stat__label { font-size: 13px; }
     }
 
     /* ============================================================
@@ -724,7 +880,7 @@
         <li><a href="index.html">Home</a></li>
         <li><a href="about.html">About Us</a></li>
         <li><a href="services.html">Services</a></li>
-        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="gallery.html">Our Work</a></li>
         <li><a href="contact.html">Contact Us</a></li>
       </ul>
     </nav>
@@ -734,22 +890,39 @@
   <section class="mce-hero">
     <div class="mce-hero__inner">
       <h1>
-        <span class="split-chars" data-split-chars>CONTENT THAT</span><br/>
-        <span class="split-chars" data-split-chars style="--stagger-base: 0.35s;"><span class="accent">OUTPERFORMS</span></span>
-        <span class="split-chars" data-split-chars style="--stagger-base: 0.6s;"><span class="outline">YOUR AD BUDGET.</span></span>
+        <span class="split-chars" data-split-chars>You don't need more content</span><br/>
+        <span class="split-chars" data-split-chars style="--stagger-base: 0.4s;">you need content</span>
+        <span class="split-chars h1-accent" data-split-chars style="--stagger-base: 1.3s;">that sells</span>
       </h1>
 
       <p class="mce-hero__pitch reveal" style="transition-delay: 1s;">
-        Great brands aren't built on better algorithms — they're built on <strong>consistent, premium creative</strong> that keeps showing up. One monthly partnership that handles <em>strategy, production, editing, UGC, and delivery</em> — so your brand never goes dark, and every asset earns its spot in the feed.
+        Your outsourced creative and growth team. We strategize, script, produce and optimize creative designed to generate demand, acquire customers and scale your brand.
       </p>
 
-      <!-- Primary CTA -->
-      <div class="mce-hero__cta-wrap reveal" style="transition-delay: 1.4s;">
-        <a href="#book" class="btn btn--primary btn--lg">
-          <span>Book a Strategy Call</span>
-          <svg viewBox="0 0 40 12" aria-hidden="true"><path d="M0 6h36M30 1l5 5-5 5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
-        </a>
-        <span class="mce-hero__cta-sub">20 min · Free · Zero pressure</span>
+      <!-- Primary CTA: the button opens a name + email step, then takes the visitor to the calendar -->
+      <div class="mce-offer reveal" style="transition-delay: 1.4s;">
+        <div class="mce-audit" id="mceAudit">
+          <button type="button" class="mce-audit__btn" aria-expanded="false" aria-controls="mceAuditForm">Get Your Free Creative Growth Audit</button>
+          <form class="mce-audit__form" id="mceAuditForm" hidden>
+            <input class="mce-audit__field" type="text" name="name" placeholder="Name" aria-label="Name" autocomplete="name" required>
+            <input class="mce-audit__field" type="email" name="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
+            <button type="submit" class="mce-audit__go">
+              <span>Continue</span>
+              <svg viewBox="0 0 40 12" aria-hidden="true"><path d="M0 6h36M30 1l5 5-5 5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+            </button>
+          </form>
+        </div>
+        <p class="mce-offer__sub">20-minute strategy call. No commitment.</p>
+      </div>
+
+      <!-- Results -->
+      <div class="mce-stats reveal" style="transition-delay: 1.6s;">
+        <div class="mce-stats__row">
+          <div class="mce-stat"><span class="mce-stat__num">400%+</span><span class="mce-stat__label">Sales growth</span></div>
+          <div class="mce-stat"><span class="mce-stat__num">10M+</span><span class="mce-stat__label">Campaign views</span></div>
+          <div class="mce-stat"><span class="mce-stat__num">4×</span><span class="mce-stat__label">Audience growth</span></div>
+        </div>
+        <p class="mce-stats__note">Based on historical data from clients who've worked with Artista.</p>
       </div>
 
       <!-- Video box -->
@@ -1139,6 +1312,81 @@
     });
 
     setTimeout(open, SHOW_AFTER_MS);
+  })();
+  </script>
+
+  <script>
+  /* ------------------------------------------------------------------
+     Hero CTA: "Get Your Free Creative Growth Audit" -> name + email -> calendar
+     The button turns into a name + email form. On "Continue", the calendar
+     at #book reloads with the name and email filled into its booking form,
+     and the page scrolls down to it.
+     ------------------------------------------------------------------ */
+  (function () {
+    var audit = document.getElementById("mceAudit");
+    if (!audit) return;
+    var btn = audit.querySelector(".mce-audit__btn");
+    var form = audit.querySelector(".mce-audit__form");
+    var nameInput = form.querySelector('[name="name"]');
+    var emailInput = form.querySelector('[name="email"]');
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    btn.addEventListener("click", function () {
+      var from = audit.offsetHeight;
+      form.hidden = false;
+      audit.classList.add("is-open");
+      btn.setAttribute("aria-expanded", "true");
+      var to = audit.offsetHeight;
+      if (from !== to && !reduce) {          // phones: the form is taller than the button, so grow into it
+        audit.style.height = from + "px";
+        audit.style.overflow = "hidden";
+        audit.offsetHeight;
+        audit.style.height = to + "px";
+        setTimeout(function () { audit.style.height = ""; audit.style.overflow = ""; }, 500);
+      }
+      nameInput.focus({ preventScroll: true });
+    });
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var name = nameInput.value.trim();
+      var email = emailInput.value.trim();
+      if (!name) { nameInput.value = ""; form.reportValidity(); return; }
+      prefillCalendar(name, email);
+      scrollToCalendar();
+    });
+
+    // Re-open the Cal.com calendar with the visitor's name and email already in its booking form
+    function prefillCalendar(name, email) {
+      var host = document.getElementById("my-cal-inline-20min");
+      var cal = window.Cal && window.Cal.ns && window.Cal.ns["20min"];
+      if (!host || typeof cal !== "function" || !host.querySelector("iframe")) return;
+      host.style.minHeight = host.offsetHeight + "px";   // hold its space so the page doesn't jump while it reloads
+      host.innerHTML = "";
+      cal("inline", {
+        elementOrSelector: "#my-cal-inline-20min",
+        config: { layout: "month_view", useSlotsViewOnSmallScreen: "true", name: name, email: email },
+        calLink: "artistaent/20min"
+      });
+      var release = function () { host.style.minHeight = ""; };
+      var frame = host.querySelector("iframe");
+      if (frame && window.MutationObserver) {
+        var watch = new MutationObserver(function () {
+          if (/px$/.test(frame.style.height)) { watch.disconnect(); release(); }
+        });
+        watch.observe(frame, { attributes: true, attributeFilter: ["style"] });
+      }
+      setTimeout(release, 10000);
+    }
+
+    function scrollToCalendar() {
+      var target = document.querySelector(".mce-calendar") || document.getElementById("book");
+      if (!target) return;
+      var y = 0;
+      for (var el = target; el; el = el.offsetParent) y += el.offsetTop;
+      var nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0;
+      window.scrollTo({ top: Math.max(0, y - nav - 16), behavior: reduce ? "auto" : "smooth" });
+    }
   })();
   </script>
 
