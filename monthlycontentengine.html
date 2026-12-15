@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Monthly Content Engine — Artista Ent.</title>
   <meta name="description" content="Stop stitching together freelancers. Artista's Monthly Content Engine is a done-for-you creative department for brands that compete on content. Book a call." />
+  <!-- Link preview image (texts, social posts) -->
+  <meta property="og:image" content="https://artistaent.com/images/monthly-content-engine-preview.jpg" />
+  <meta property="og:image:width" content="1600" />
+  <meta property="og:image:height" content="1028" />
+  <meta property="og:image:alt" content="Artista Entertainment: Content that sells. Systems that scale." />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://player.vimeo.com" />
@@ -825,6 +831,59 @@
     }
 
     /* ============================================================
+       STICKY "BOOK YOUR CALL TODAY!" BUTTON — bottom right
+       Pops in once the visitor scrolls past the hero's audit button and
+       tucks away while the calendar is on screen, so it never covers it.
+       ============================================================ */
+    .mce-book-fab {
+      position: fixed;
+      right: calc(clamp(16px, 2vw, 32px) + env(safe-area-inset-right, 0px));
+      bottom: calc(clamp(16px, 2vw, 32px) + env(safe-area-inset-bottom, 0px));
+      z-index: 90;   /* under the phone menu and the newsletter popup */
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 56px;
+      padding: 0 28px;
+      border-radius: 999px;
+      background: var(--c-accent);
+      color: #fff;
+      font-family: var(--f-body);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.005em;
+      white-space: nowrap;
+      text-decoration: none;
+      box-shadow: 0 18px 40px -14px rgba(47,107,255,0.7), 0 6px 16px -6px rgba(10,10,10,0.18);
+      -webkit-tap-highlight-color: transparent;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(20px) scale(0.85);
+      transition: opacity 240ms var(--ease), transform 300ms var(--ease), background 320ms var(--ease), box-shadow 320ms var(--ease), visibility 0s linear 300ms;
+    }
+    .mce-book-fab.is-shown {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: opacity 260ms var(--ease), transform 620ms cubic-bezier(0.34, 1.56, 0.64, 1), background 320ms var(--ease), box-shadow 320ms var(--ease), visibility 0s;
+    }
+    @media (hover: hover) {
+      .mce-book-fab:hover {
+        background: #4780ff;
+        box-shadow: 0 24px 50px -14px rgba(47,107,255,0.85), 0 6px 16px -6px rgba(10,10,10,0.18);
+      }
+      .mce-book-fab.is-shown:hover { transform: translateY(-2px); }
+    }
+    .mce-book-fab:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 3px; }
+    @media (max-width: 560px) {
+      .mce-book-fab { height: 50px; padding: 0 22px; font-size: 15px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mce-book-fab, .mce-book-fab.is-shown { transform: none; }
+    }
+
+    /* ============================================================
        NEWSLETTER POPUP — opens a few seconds after landing, once per browser
        ============================================================ */
     .nl-popup {
@@ -1272,6 +1331,46 @@
     <span>ARTISTA ENT. — MONTHLY CONTENT ENGINE</span>
     <span>COPYRIGHT ©2026 ARTISTA ENT.</span>
   </footer>
+
+  <!-- ============== STICKY "BOOK YOUR CALL TODAY!" BUTTON ============== -->
+  <a href="#book" class="mce-book-fab" id="mceBookFab">Book Your Call Today!</a>
+  <script>
+  /* Sticky booking button: appears once the visitor has scrolled past the hero's
+     audit button, hides while the calendar is on screen, and scrolls down to the
+     calendar when clicked. */
+  (function () {
+    var fab = document.getElementById("mceBookFab");
+    var cal = document.querySelector(".mce-calendar");
+    var offer = document.querySelector(".mce-offer");
+    if (!fab || !cal) return;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var pastHero = !offer, calOnScreen = false;
+    function update() { fab.classList.toggle("is-shown", pastHero && !calOnScreen); }
+
+    if ("IntersectionObserver" in window) {
+      if (offer) new IntersectionObserver(function (entries) {
+        var e = entries[entries.length - 1];
+        pastHero = !e.isIntersecting && e.boundingClientRect.top < 0;
+        update();
+      }).observe(offer);
+      new IntersectionObserver(function (entries) {
+        calOnScreen = entries[entries.length - 1].isIntersecting;
+        update();
+      }).observe(cal);
+    } else {
+      pastHero = true;
+      update();
+    }
+
+    fab.addEventListener("click", function (e) {
+      e.preventDefault();
+      var y = 0;
+      for (var el = cal; el; el = el.offsetParent) y += el.offsetTop;
+      var nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0;
+      window.scrollTo({ top: Math.max(0, y - nav - 16), behavior: reduce ? "auto" : "smooth" });
+    });
+  })();
+  </script>
 
   <!-- ============== NEWSLETTER POPUP ============== -->
   <div class="nl-popup" id="nlPopup" role="dialog" aria-modal="true" aria-labelledby="nlTitle" aria-hidden="true" data-lenis-prevent>
