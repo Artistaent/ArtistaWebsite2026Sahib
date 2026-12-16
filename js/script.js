@@ -624,3 +624,62 @@
   };
   document.head.appendChild(api);
 })();
+
+/* ============================================================
+   FEATURED WORK — six commercials in a staggered grid (home page)
+   - Each .fw-item gets a muted, looping Vimeo frame from its data-vimeo
+     id once it's close to the screen
+   - The item's still (its Vimeo thumbnail) stays up until the video is
+     actually playing, then the video takes over
+   ============================================================ */
+(function () {
+  const items = Array.from(document.querySelectorAll(".fw-item[data-vimeo]"));
+  if (!items.length) return;
+
+  let api = null;
+  function vimeoApi() {
+    if (!api) {
+      api = new Promise((resolve, reject) => {
+        if (window.Vimeo && window.Vimeo.Player) { resolve(); return; }
+        const s = document.createElement("script");
+        s.src = "https://player.vimeo.com/api/player.js";
+        s.onload = () => (window.Vimeo && window.Vimeo.Player ? resolve() : reject());
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+    return api;
+  }
+
+  function start(item) {
+    const media = item.querySelector(".fw-item__media");
+    if (!media || media.querySelector("iframe")) return;
+    const f = document.createElement("iframe");
+    f.src = "https://player.vimeo.com/video/" + item.dataset.vimeo + "?autoplay=1&loop=1&muted=1&background=1&autopause=0&dnt=1";
+    const name = item.querySelector(".fw-item__name");
+    f.title = name ? name.textContent.trim() : "Featured work";
+    f.allow = "autoplay; fullscreen; picture-in-picture";
+    f.setAttribute("frameborder", "0");
+    f.setAttribute("tabindex", "-1");
+    f.setAttribute("aria-hidden", "true");
+    media.prepend(f);
+
+    const playing = () => item.classList.add("is-playing");
+    vimeoApi().then(() => {
+      const p = new window.Vimeo.Player(f);
+      p.on("timeupdate", function first(d) {
+        if (d && d.seconds > 0) { playing(); p.off("timeupdate", first); }
+      });
+    }).catch(playing);   // player API unavailable: just show the videos
+  }
+
+  if (!("IntersectionObserver" in window)) { items.forEach(start); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      start(e.target);
+    });
+  }, { rootMargin: "60% 0px" });
+  items.forEach((it) => io.observe(it));
+})();

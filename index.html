@@ -119,8 +119,55 @@
       </div>
     </section>
 
+    <!-- ===== FEATURED WORK — five commercials: three on top, two below =====
+         Each item: data-vimeo = Vimeo id, --ar = the frame's shape (the video is cropped to fill it).
+         The still is the video's Vimeo thumbnail; it shows until the video is playing (script.js).
+         This section rises over the about section like the pages before it; from here down
+         the page scrolls normally (cinema-section--flow). -->
+    <section class="cinema-section cinema-section--flow sec-featured" data-section="featured" data-theme="light">
+      <div class="fw">
+        <h2 class="fw__title display-xl">
+          <span class="split-chars" data-split-chars>Featured Work</span>
+        </h2>
+        <div class="fw__row fw__row--top">
+          <article class="fw-item" data-vimeo="1096410967" style="--ar: 1.883;">
+            <h3 class="fw-item__label"><span class="fw-item__num">1</span><span class="fw-item__slash" aria-hidden="true">/</span><span class="fw-item__name">DryWater ‘Cramps Suck’</span></h3>
+            <div class="fw-item__media">
+              <div class="fw-item__still" style="background-image: url('https://i.vimeocdn.com/video/2030470424-ef50b595457b20153357541dc03bd857a61f703a4e7f3342ef0b8f57cec06fab-d_1280?region=us');"></div>
+            </div>
+          </article>
+          <article class="fw-item" data-vimeo="1215907782" style="--ar: 1.4;">
+            <h3 class="fw-item__label"><span class="fw-item__num">2</span><span class="fw-item__slash" aria-hidden="true">/</span><span class="fw-item__name">Protein Pints Pops</span></h3>
+            <div class="fw-item__media">
+              <div class="fw-item__still" style="background-image: url('https://i.vimeocdn.com/video/2187232599-ffb46336760dd83554b219711e9062c6d0f94d80a7cadfcf3ec8b1dc11f29dcb-d_1280?region=us');"></div>
+            </div>
+          </article>
+          <article class="fw-item" data-vimeo="1255680384" style="--ar: 1.38;">
+            <h3 class="fw-item__label"><span class="fw-item__num">3</span><span class="fw-item__slash" aria-hidden="true">/</span><span class="fw-item__name">AvoKind</span></h3>
+            <div class="fw-item__media">
+              <div class="fw-item__still" style="background-image: url('https://i.vimeocdn.com/video/2238039905-e8348ac54f1dc539a7e436f09d592bf25ced71912e1cbc2ef27521b592d9ac30-d_1280?region=us');"></div>
+            </div>
+          </article>
+        </div>
+        <div class="fw__row fw__row--bottom">
+          <article class="fw-item" data-vimeo="1152070028" style="--ar: 1.778;">
+            <h3 class="fw-item__label"><span class="fw-item__num">4</span><span class="fw-item__slash" aria-hidden="true">/</span><span class="fw-item__name">DryWater LOVB</span></h3>
+            <div class="fw-item__media">
+              <div class="fw-item__still" style="background-image: url('https://i.vimeocdn.com/video/2103488911-250f8ba02f36206fb254fb98e9a44dfa37ec8eb83a0f7407d0604b2c2524f603-d_1280?region=us');"></div>
+            </div>
+          </article>
+          <article class="fw-item" data-vimeo="1244485233" style="--ar: 1.778;">
+            <h3 class="fw-item__label"><span class="fw-item__num">5</span><span class="fw-item__slash" aria-hidden="true">/</span><span class="fw-item__name">Skinny Straws</span></h3>
+            <div class="fw-item__media">
+              <div class="fw-item__still" style="background-image: url('https://i.vimeocdn.com/video/2223271976-72ba06e56319aa6fe2f64f5ec3c7b951175088cc84ee020f9755cab75b650180-d_1280?region=us');"></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== SECTION 3 — FEATURED WORK ===== -->
-    <section class="cinema-section sec-work" data-section="3" data-theme="dark">
+    <section class="cinema-section cinema-section--flow sec-work" data-section="3" data-theme="dark">
       <div class="cinema-section__inner">
         <div class="work-wrap work-wrap--reels">
 
@@ -229,7 +276,7 @@
     </section>
 
     <!-- ===== SECTION 4 — CONTACT ===== -->
-    <section class="cinema-section sec-contact" data-section="4" data-theme="dark">
+    <section class="cinema-section cinema-section--flow sec-contact" data-section="4" data-theme="dark">
       <div class="cinema-section__inner">
         <div class="contact-bg" data-bg-parallax style="background-image:url('images/gg1.png');"></div>
         <div class="contact-veil"></div>
