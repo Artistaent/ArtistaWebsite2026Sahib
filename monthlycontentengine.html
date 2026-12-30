@@ -282,6 +282,19 @@
       background: #fff;
       box-shadow: inset 0 0 0 1.5px var(--c-accent);
     }
+    /* Budget dropdown: looks like the name and email fields, with a small arrow */
+    .mce-audit__budget,
+    .mce-audit__budget:focus {
+      padding-right: 40px;
+      cursor: pointer;
+      text-overflow: ellipsis;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%230a0a0a' stroke-opacity='.55' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      background-size: 12px 8px;
+    }
+    .mce-audit__budget:invalid { color: rgba(10,10,10,0.45); }   /* "Budget" in grey until one is picked */
+    .mce-audit__budget option { color: var(--c-ink); }
     .mce-audit__go {
       flex: none;
       display: inline-flex;
@@ -305,6 +318,9 @@
     .mce-audit__go:hover svg { transform: translateX(4px); }
     .mce-audit__btn:focus-visible,
     .mce-audit__go:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 3px; }
+    /* The three fields share the first row; Continue runs across the second */
+    .mce-audit__form { flex-wrap: wrap; }
+    .mce-audit__go { flex: 1 0 100%; }
     .mce-offer__sub {
       margin: 14px 0 0;
       font-family: var(--f-body);
@@ -352,12 +368,15 @@
       color: rgba(10,10,10,0.5);
       text-wrap: balance;
     }
-    @media (max-width: 560px) {
-      .mce-audit__btn { font-size: 16px; padding: 10px 18px; }
+    /* Too narrow for three fields in a row: stack the form */
+    @media (max-width: 720px) {
       .mce-audit__form { flex-direction: column; padding: 8px; gap: 8px; }
       .mce-audit__field,
       .mce-audit__field[type="email"] { flex: none; height: 52px; }
-      .mce-audit__go { height: 52px; }
+      .mce-audit__go { flex: none; height: 52px; }
+    }
+    @media (max-width: 560px) {
+      .mce-audit__btn { font-size: 16px; padding: 10px 18px; }
       .mce-stats__row { gap: 8px; }
       .mce-stat__num { font-size: clamp(22px, 7vw, 26px); }
       .mce-stat__label { font-size: 13px; }
@@ -670,6 +689,24 @@
       display: block;
       background: transparent;
     }
+    /* Shown in the calendar's place for the $1,000–$2,500 budget:
+       a heading in the site's display type, like "Pick a time." */
+    .mce-calendar__note {
+      padding: clamp(44px, 4.4vw, 76px) 0 0;
+      text-align: center;
+    }
+    .mce-calendar__note[hidden] { display: none; }
+    .mce-calendar__note p {
+      margin: 0;
+      font-family: var(--f-display);
+      font-weight: 900;
+      font-size: clamp(30px, 3.8vw, 58px);
+      line-height: 0.92;
+      letter-spacing: -0.005em;
+      text-transform: uppercase;
+      color: var(--c-ink);
+    }
+    .mce-calendar__note .accent { color: var(--c-accent); }
 
     /* ----- Client reviews (under the calendar) ----- */
     .mce-reviews {
@@ -932,13 +969,22 @@
         Your outsourced creative and growth team. We strategize, script, produce and optimize creative designed to generate demand, acquire customers and scale your brand.
       </p>
 
-      <!-- Primary CTA: the button opens a name + email step, then takes the visitor to the calendar -->
+      <!-- Primary CTA: the button opens a name + email + budget step, then takes the visitor to the calendar
+           (the $1,000–$2,500 budget gets a "we'll reach out" note in the calendar's place) -->
       <div class="mce-offer reveal" style="transition-delay: 1.4s;">
         <div class="mce-audit" id="mceAudit">
           <button type="button" class="mce-audit__btn" aria-expanded="false" aria-controls="mceAuditForm">BOOK A CREATIVE STRATEGY CALL</button>
           <form class="mce-audit__form" id="mceAuditForm" hidden>
             <input class="mce-audit__field" type="text" name="name" placeholder="Name" aria-label="Name" autocomplete="name" required>
             <input class="mce-audit__field" type="email" name="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
+            <select class="mce-audit__field mce-audit__budget" name="budget" aria-label="Budget" required>
+              <option value="" disabled selected hidden>Budget</option>
+              <option value="1000-2500">$1,000 – $2,500</option>
+              <option value="2500-5000">$2,500 – $5,000</option>
+              <option value="5000-8000">$5,000 – $8,000</option>
+              <option value="8000-15000">$8,000 – $15,000</option>
+              <option value="15000+">$15,000+</option>
+            </select>
             <button type="submit" class="mce-audit__go">
               <span>Continue</span>
               <svg viewBox="0 0 40 12" aria-hidden="true"><path d="M0 6h36M30 1l5 5-5 5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
@@ -1120,6 +1166,16 @@
           </script>
           <!-- Cal inline embed code ends -->
         </div>
+        <!-- Shown instead of the calendar when the visitor picks the $1,000–$2,500 budget -->
+        <div class="mce-calendar__note" role="status" hidden>
+          <p>
+            <span class="split-chars" data-split-chars>A member from</span>
+            <span class="split-chars" data-split-chars style="--stagger-base: 0.2s;">our team</span><br/>
+            <span class="split-chars" data-split-chars style="--stagger-base: 0.4s;">will</span>
+            <span class="split-chars accent" data-split-chars style="--stagger-base: 0.55s;">reach out</span><br/>
+            <span class="split-chars" data-split-chars style="--stagger-base: 0.8s;">to you shortly!</span>
+          </p>
+        </div>
       </div>
 
       <!-- Client reviews -->
@@ -1251,13 +1307,16 @@
 
   <script>
   /* ------------------------------------------------------------------
-     Hero CTA: "BOOK A CREATIVE STRATEGY CALL" -> name + email -> calendar
-     The button turns into a name + email form. On "Continue":
+     Hero CTA: "BOOK A CREATIVE STRATEGY CALL" -> name + email + budget -> calendar
+     The button turns into a name + email + budget form. On "Continue":
      - the lead is saved to Mailchimp (same audience as the newsletter,
        tagged "Growth Audit") and a Meta Pixel "Lead" event is recorded,
        both in the background, so a slow Mailchimp never holds anyone up
      - the calendar at #book reloads with the name and email filled into
        its booking form, and the page scrolls down to it
+     - for a $1,000–$2,500 budget the calendar and its "Pick a time" heading
+       are swapped for "A member from our team will reach out to you shortly!"
+       instead (still scrolls down)
      ------------------------------------------------------------------ */
   (function () {
     var audit = document.getElementById("mceAudit");
@@ -1266,7 +1325,14 @@
     var form = audit.querySelector(".mce-audit__form");
     var nameInput = form.querySelector('[name="name"]');
     var emailInput = form.querySelector('[name="email"]');
+    var budgetInput = form.querySelector('[name="budget"]');
+    var calFrame = document.querySelector(".mce-calendar__frame");
+    var calNote = document.querySelector(".mce-calendar__note");
+    var bookHead = document.querySelector(".mce-book__head");
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Budgets that get "A member from our team will reach out to you shortly!" in the calendar's place
+    var REACH_OUT_BUDGETS = ["1000-2500"];
 
     // From the "Growth Audit" embedded form code in Mailchimp (form action URL + "tags" value)
     var AUDIT_MAILCHIMP_URL = "https://artistaent.us19.list-manage.com/subscribe/post?u=284fb066e88b26eb558f93758&id=8b6841b9a7&f_id=001ba8e6f0";
@@ -1293,8 +1359,12 @@
       var name = nameInput.value.trim();
       var email = emailInput.value.trim();
       if (!name) { nameInput.value = ""; form.reportValidity(); return; }
+      var reachOut = REACH_OUT_BUDGETS.indexOf(budgetInput.value) !== -1;
       saveLead(name, email);
-      prefillCalendar(name, email);
+      if (calFrame) calFrame.hidden = reachOut;      // the calendar, or the "we'll reach out" note
+      if (calNote) calNote.hidden = !reachOut;
+      if (bookHead) bookHead.hidden = reachOut;      // "Pick a time" heading goes with the calendar
+      if (!reachOut) prefillCalendar(name, email);
       scrollToCalendar();
     });
 
